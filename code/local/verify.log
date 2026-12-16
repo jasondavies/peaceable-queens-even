@@ -1,0 +1,17 @@
+[CERTIFIED] finite axis intervals 1444 sides, 36053 knots, margin 1089/178784
+[CERTIFIED] far-line gain greater than one for all 1,444 sides from 512 to 3398
+[CERTIFIED] uniform axis intervals 23 knots, margin 25/4557
+[CERTIFIED] directed axis intervals 547 knots, margin 96425993/36741600000
+[CERTIFIED] three increased margins rejected
+[CERTIFIED] leading principal minors [9, 164, 720, 576] [25, 356, 3024, 576]
+[CERTIFIED] inverse form bounds 3/2 1/6 185/6
+[CERTIFIED] 5 cleared cubic identities on 256 interpolation points, 8 vertices, 2 shift endpoints
+[CERTIFIED] algebra negative controls 3
+[CERTIFIED] wider pencil bands at equality from 694, 8 vertices, 2 mesh bounds
+[CERTIFIED] directed budgets, 20 vertices and origin, two mesh bounds
+[CERTIFIED] two scales, eight vertices, two mesh bounds, 16 perturbations per vertex
+[CERTIFIED] displacement loss Q/35 and diagonal comparison 11 10 19 10 moment loss M/14, squared distance denominator 750
+[CERTIFIED] rounding for even sides, two additional negative controls
+[CERTIFIED] discrete clips 206 sides, 26 exceptional, 326 pinned optimizations, 22039000 cell edges
+[CERTIFIED] fatal UBSan source/sink replay 1064 flow and cut pairs, plus 12 prefix cross-checks
+[CERTIFIED] rejected three output defects and 7 bad requests

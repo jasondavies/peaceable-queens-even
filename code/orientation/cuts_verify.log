@@ -1,0 +1,11 @@
+[CERTIFIED] singleton pairs 111628 wrong-sign cases 208
+[CERTIFIED] masks 0 251 31 4063 templates 482 families 10 corners 144 branches 144 perturbed 560 changes 2 strict losses 2
+[CERTIFIED] masks 391 487 63 63 templates 8191 families 13 corners 17 branches 68 perturbed 2912 changes 112 strict losses 0
+[CERTIFIED] masks 15 255 0 4063 templates 2050 families 2 corners 144 branches 144 perturbed 112 changes 0 strict losses 0
+[CERTIFIED] masks 3608 3868 63 63 templates 8191 families 13 corners 17 branches 68 perturbed 2912 changes 76 strict losses 0
+[CERTIFIED] masks 2064 3704 63 63 templates 2542 families 8 corners 17 branches 17 perturbed 448 changes 28 strict losses 0
+[CERTIFIED] masks 3120 3704 3968 191 templates 2050 families 2 corners 144 branches 5376 perturbed 6272 changes 2 strict losses 0
+[CERTIFIED] masks 3184 3704 63 63 templates 8191 families 13 corners 17 branches 68 perturbed 2912 changes 84 strict losses 0
+[CERTIFIED] masks 0 959 3 4087 templates 66 families 2 corners 144 branches 144 perturbed 112 changes 5 strict losses 1
+[CERTIFIED] masks 3968 4064 3128 3704 templates 2986 families 28 corners 144 branches 4592 perturbed 82432 changes 60 strict losses 13
+[CERTIFIED] masks 3408 3924 1365 1365 templates 480 families 4 corners 17 branches 17 perturbed 224 changes 70 strict losses 0

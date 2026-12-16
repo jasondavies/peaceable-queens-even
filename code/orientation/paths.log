@@ -1,0 +1,4 @@
+[CERTIFIED] reflected edge and zero cycle, negative controls 13
+[CERTIFIED] B support [195, 199, 227, 231, 391, 399, 451, 455, 463, 483, 487, 903, 911, 967, 975]
+[CERTIFIED] rows 6293 comparisons 19772 products 161480 edges 193403 vertices 163980
+[CERTIFIED] contact heights [(1, 24), (2, 6230), (3, 34), (4, 5)] corner tests 4966

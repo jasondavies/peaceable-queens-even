@@ -1,0 +1,68 @@
+% Heights are in forty-eighths. The word in B is catalogue entry 83
+% in both progressions r=2,14 (mod 24), checked by catalogue/summary.py.
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[font=\footnotesize,text=pqInk,>=Stealth,
+  rule/.style={draw=pqInk,line width=.45pt},
+  head/.style={font=\footnotesize\bfseries,anchor=west,inner sep=0pt}]
+  \node[head] at (0,5.55) {A\quad The rounding margin};
+  \node[head] at (8.05,5.55) {B\quad Four switch windows, $n\equiv2\pmod {12}$};
+  \begin{scope}[shift={(1.13,1.13)},x=9.4mm,y=.68mm]
+    \foreach \y in {0,24,48}{
+      \draw[pqInk!24,line width=.3pt] (-.52,\y)--(5.52,\y);
+      \node[left] at (-.52,\y) {$\y$};
+    }
+    \foreach \i/\res/\base/\gap in {0/0/0/0,1/2/28/1,2/4/16/0,3/6/12/0,4/8/16/1,5/10/28/1}{
+      \fill[pqBlue] (\i-.33,0) rectangle (\i+.33,\base);
+      \fill[pqTeal!23] (\i-.33,\base) rectangle (\i+.33,\base+18);
+      \draw[rule] (\i-.33,0) rectangle (\i+.33,\base+18);
+      \draw[rule] (\i-.33,\base)--(\i+.33,\base);
+      \node[font=\scriptsize,pqTeal!80!black] at (\i,\base+9) {$+18$};
+      \ifnum\base>0
+        \node at (\i,\base/2) {$\base$};
+      \fi
+      \node at (\i,-5.3) {$\res$};
+      \node[pqAmber] at (\i,-11.6) {$\gap$};
+    }
+    \node[left] at (-.52,-5.3) {$r$};
+    \node[left,pqAmber] at (-.52,-11.6) {gap};
+    \draw[rule] (-.52,0)--(5.52,0);
+    \draw[pqAmber,dashed,line width=.6pt] (-.52,48)--(5.52,48);
+  \end{scope}
+  \node at (3.49,4.92) {$28+18=46<48$};
+  \draw[pqInk!30] (7.46,.08)--(7.46,5.67);
+  \begin{scope}[shift={(11.08,3.96)},x=6.2mm,y=9.2mm]
+    % Six consecutive lines at each packed integer endpoint.
+    \foreach \y/\bits/\lab in {0/52/H,1/56/A,2/7/B,3/56/C}{
+      \node[left] at (-3.28,-\y) {$\lab$};
+      \foreach \i in {0,...,5}{
+        \pgfmathtruncatemacro{\bitval}{mod(floor(\bits/pow(2,5-\i)),2)}
+        \ifnum\bitval=1
+          \fill[pqBlue] (\i-3,-\y-.3) rectangle ++(1,.6);
+          \node[font=\scriptsize] at (\i-2.5,-\y) {W};
+        \else
+          \fill[pqInk] (\i-3,-\y-.3) rectangle ++(1,.6);
+          \node[font=\scriptsize,text=white] at (\i-2.5,-\y) {B};
+        \fi
+      }
+      \draw[rule] (-3,-\y-.3) rectangle (3,-\y+.3);
+      \foreach \i in {-2,...,2}
+        \draw[white,line width=.35pt] (\i,-\y-.3)--(\i,-\y+.3);
+      \draw[pqTeal,line width=.9pt] (0,-\y-.4)--(0,-\y+.4);
+    }
+    \draw[pqAmber,line width=.95pt] (-1,-.32) rectangle (1,.32);
+    \draw[pqAmber,line width=.7pt,<->] (-.5,.42) to[bend left=55] (.5,.42);
+    \node[pqAmber,above] at (0,.67) {interchange};
+    \node[right] at (3.26,0) {$n/2$};
+    \node[right] at (3.26,-1) {$n/4+1/2$};
+    \node[right] at (3.26,-2) {$n/2+1$};
+    \node[right] at (3.26,-3) {$3n/4+1/2$};
+  \end{scope}
+  \node at (11.55,.31) {One row cut and three column cuts};
+\end{tikzpicture}
+\caption{Rounding and a winner missed by packed steps. In A the heights are in
+units of $1/48$. The lower part is the fractional remainder at $r=n\bmod12$,
+the upper part the local allowance. Even the largest total is $28/48+3/8=46/48<1$. The bottom row gives the eventual aggressor gap. In B the six labels at each cut run in increasing index order.
+The middle pair at $H$ has exchanged places.}
+\label{fig:rounding}
+\end{figure}

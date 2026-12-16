@@ -1,0 +1,28 @@
+[CERTIFIED] 864 quadrant pieces, 6 progressions, three constructions each
+[CERTIFIED] 54 direct recounts of both colours
+[CERTIFIED] inverse diagonal 19/12 5/4 55/12 5/4 coordinate radii 7 6 12 6
+[CERTIFIED] three short displacements, all with J = 0
+[CERTIFIED] eligible section endpoints 104 minimum 1/12
+[CERTIFIED] catalogue from 694 fixed order at 57 outer shifts < 1/3
+[CERTIFIED] rounding allowance 23/24, directed window loss greater than 23/24
+[CERTIFIED] rejected changed quadratic form
+[CERTIFIED] residue 0 tested 43 bound 21 slack 1 max list 16 winning axes 1 0 0
+[CERTIFIED] residue 2 tested 542 bound 53 slack 4 max list 52 winning axes 24 4 0
+[CERTIFIED] residue 4 tested 243 bound 38 slack 3 max list 40 winning axes 17 0 0
+[CERTIFIED] residue 6 tested 138 bound 24 slack 3 max list 30 winning axes 8 0 0
+[CERTIFIED] residue 8 tested 243 bound 38 slack 3 max list 40 winning axes 15 0 0
+[CERTIFIED] residue 10 tested 542 bound 51 slack 4 max list 52 winning axes 30 0 0
+[CERTIFIED] templates 580 rejected 3 count changes
+[CERTIFIED] local counts on sides 2, 4, 6, 8, 10 are 0, 72, 0, 416, 0
+[CERTIFIED] at 694 only 100 records, deficit 16 labelled placements
+[CERTIFIED] 36 decoding checks, all dual pairs, no fixed points
+[CERTIFIED] literal boards 13 candidate axes 281 normalized records 276
+[CERTIFIED] 576 triangles, least normalized separation 7/24, uncovered 7/36
+[CERTIFIED] residue 0 templates 4 worst area (7, 0, 6) attaining templates 2
+[CERTIFIED] residue 2 templates 96 worst area (33, -14, 9) attaining templates 2
+[CERTIFIED] residue 4 templates 32 worst area (33, -49, 9) attaining templates 2
+[CERTIFIED] residue 6 templates 20 worst area (10, -13, 4) attaining templates 2
+[CERTIFIED] residue 8 templates 36 worst area (33, -23, 9) attaining templates 2
+[CERTIFIED] residue 10 templates 102 worst area (51, -94, 9) attaining templates 2
+[CERTIFIED] labelled swap 83 on both progressions, occupied distance <= 17n/3
+[CERTIFIED] matched all normalized labels and 276 literal polygon areas

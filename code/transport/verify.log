@@ -1,0 +1,18 @@
+[CERTIFIED] signed squares p unit 16777216 full 14362642560 outermost 11796548352
+[CERTIFIED] signed squares c unit 16777216 full 15703364736 outermost 13933990656
+[CERTIFIED] projection 0 step 72 seeds 5184 literal samples 421
+[CERTIFIED] projection 1 step 72 seeds 5184 literal samples 421
+[CERTIFIED] projection 2 step 72 seeds 5184 literal samples 421
+[CERTIFIED] projection 3 step 72 seeds 5184 literal samples 421
+[CERTIFIED] budget unit 3317760 peak all 371894659 from 416 211914454
+[CERTIFIED] five altered tables rejected
+[CERTIFIED] both listed peak 0 ties 92 exact 540 edges 38880 digest 243108213
+[CERTIFIED] axis 0 singles 4081 fixed 63 grid 275880 credit 1071814520 minimum 24030 max |f| 8192 envelope peak 25894 oscillation 103626 exact 147456 edges 10616832 digest 526518820
+[CERTIFIED] axis 1 singles 4093 fixed 63 grid 51016 credit 1620290138 minimum 26838 max |f| 5040 envelope peak 31331 oscillation 34099 exact 884196 edges 63662112 digest 676652836
+[CERTIFIED] all exceptional pairs 16703533 tiles 100221198 trivial 95535414 peak -9702 at 0 0 4 exact 5569980 edges 452428166 digest 692266633
+[CERTIFIED] endpoint squares p 11796548352 unit 16777216
+[CERTIFIED] endpoint squares c 13933990656 unit 16777216
+[CERTIFIED] even remainders 0 12 16 28 orientation 81/1000000
+[CERTIFIED] strip tests 750 cells 4611660 irregular assignments 12000
+[CERTIFIED] two colours, clipped sums, one-sided difference bands and corner budgets
+[CERTIFIED] rejected 4 changes

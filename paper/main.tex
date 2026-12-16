@@ -1,0 +1,2642 @@
+\pdfoutput=1
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage[font=small,labelfont=bf,labelsep=period,skip=6pt]{caption}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[colorlinks=true,urlcolor=blue!55!black,citecolor=blue!55!black,linkcolor=blue!55!black]{hyperref}
+\definecolor{pqInk}{RGB}{32,53,78}
+\definecolor{pqBlue}{RGB}{192,224,244}
+\definecolor{pqTeal}{RGB}{32,118,111}
+\definecolor{pqAmber}{RGB}{149,67,17}
+\hypersetup{
+  pdftitle={Peaceable Queens on Even Squares},
+  pdfauthor={Jason Davies},
+  pdfsubject={Extremal combinatorics and computer-assisted proof}
+}
+
+\emergencystretch=1.5em
+\setlist{itemsep=2pt,parsep=0pt,topsep=5pt}
+\clubpenalty=5000
+\widowpenalty=5000
+\displaywidowpenalty=5000
+\renewcommand{\arraystretch}{1.08}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 2pt minus 3pt}%
+  \setlength{\belowdisplayskip}{7pt plus 2pt minus 3pt}}
+\setlength{\textfloatsep}{14pt plus 2pt minus 3pt}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\RR}{\mathbb{R}}
+
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\PP}{\Pr}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\fl}[1]{\lfloor #1 \rfloor}
+\newcommand{\ce}[1]{\lceil #1 \rceil}
+\newcommand{\maj}{\operatorname{maj}}
+\newcommand{\dist}{\operatorname{dist}}
+
+\title{\textbf{Peaceable Queens on Even Squares}}
+\author{Jason Davies\thanks{\href{mailto:jason@jasondavies.com}{\texttt{jason@jasondavies.com}}}}
+\date{16 December 2026}
+\makeatletter
+\renewcommand{\@maketitle}{%
+  \begin{center}
+    {\LARGE \@title\par}\vspace{.65em}
+    \ifx\@author\@empty\else{\large\@author\par}\medskip\fi
+    {\large \@date\par}
+  \end{center}\vspace{.4em}}
+\makeatother
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $a(n)$ be the largest common size of two armies of queens on an ordinary
+$n\times n$ board with no attacks between colours. We prove
+\[
+ a(n)=\left\lfloor\frac{7n^2}{48}\right\rfloor
+ \qquad(n\ \text{even},\ n\ge19\,800\,000\,000).
+\]
+We classify the optimal placements and count them exactly.
+The $580$ templates reduce to $290$ rules modulo twelve.
+The count is constant in three even residues modulo twelve and grows quadratically in
+the other three, where one colour can add a queen. We find the maximum area
+of disagreement with the nearest Ainley construction in every residue.
+The proof combines stability at multiples of twelve with a local rounding
+allowance of $3/8$. Within a one per cent neighbourhood of the construction
+we give exact counts at every even size. They agree with the eventual
+formulas from side $696$, a sharp threshold. With opposite colours on the two halves of the row axis,
+the upper bound holds for all even sizes and arbitrary columns. A symmetric
+border argument proves it from $6\,228\,000$ for balanced rows and columns.
+\end{abstract}
+
+\noindent\textbf{AI transparency statement.} AI assisted with the arguments, certificates,
+Lean proofs and writing under the author's direction. See the declaration at the end.
+
+\section{The even squares}\label{sec:results}
+
+Ainley's construction~\cite[Fig.~28(A)]{Ainley1977} has two white pentagons
+and two black ones, each colour occupying a fraction $7/48$ of the square.
+On an integer board a switch between colours may run through the middle of
+a line of cells. Moving it by a single cell can change a linear number of
+agreements. Yet for large even boards the only possible surplus at
+optimality is one queen, and it need not be near a switch.
+
+Call two armies \emph{peaceable} if no queen of one colour attacks a queen
+of the other along a row, column or diagonal. Write $a(n)$ for the largest
+possible size of the smaller army. Write $b(n)$ for the largest size of
+one army when its opponent has $a(n)$ queens. These are OEIS~A250000 and
+A308632 respectively~\cite{OEIS_A250000,OEIS_A308632}. We use
+\[
+ \gamma=7/48,\qquad T=\fl{\gamma n^2},\qquad g(n)=b(n)-a(n).
+\]
+An \emph{optimal placement} in our count has exactly $a(n)$ queens of
+each colour. Coordinates and colours are labelled.
+
+\begin{theorem}[Value, surplus and enumeration]\label{thm:main}
+Let $n$ be even and $r=n\bmod12$. For $n\ge N_r$ in
+Table~\ref{tab:counts}, $a(n)=T$, the aggressor gap is the stated $g(n)$,
+and the last column counts all optimal placements. In particular the
+formula holds for all even $n\ge19\,800\,000\,000$. For $12\mid n$ the
+value and gap hold for every positive $n$.
+\end{theorem}
+
+\begin{table}[!htb]
+\centering
+\caption{Sufficient thresholds and exact counts. The three middle columns count axes
+and templates in one orientation. There are equally many $(T,T+1)$ and $(T+1,T)$ templates.}
+\label{tab:counts}
+\small
+\begin{tabular}{@{}rrrrrrl@{}}
+\toprule
+$r$ & $N_r$ & Axes & $(T,T)$ & $(T+1,T)$ & $g(n)$ & Placements\\
+\midrule
+0 & $72\,000$ & 1 & 4 & 0 & 0 & $32$\\
+2 & $6\,600\,000\,002$ & 28 & 80 & 8 & 1 & $640+128(T+1)$\\
+4 & $13\,200\,000\,004$ & 17 & 32 & 0 & 0 & $256$\\
+6 & $19\,800\,000\,006$ & 8 & 20 & 0 & 0 & $160$\\
+8 & $17\,999\,999\,996$ & 15 & 34 & 1 & 1 & $272+16(T+1)$\\
+10 & $8\,999\,999\,998$ & 30 & 94 & 4 & 1 & $752+64(T+1)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A \emph{completion} colours every line, respecting all occupants.
+An \emph{agreement} is a cell whose four lines have the same colour.
+Every queen occupies an agreement. Conversely we may fill all agreements
+at once. We call the row and column families the \emph{axes} and each
+family of parallel diagonals a \emph{pencil}.
+
+In a fixed orientation the white Ainley axes are the first half of the
+rows and the first and third quarters of the columns. Independent reflections
+and transposition give eight orientations. Extend each axis label across its
+unit interval. Write $E$ for the sum of the lengths where these labels
+disagree with the two reference axes, in cell units. The reference cuts
+are real. If $n\equiv2\pmod4$, each of the two split columns contributes
+$1/2$ to $E$ whichever label it receives.
+
+\input{figures/switches}
+
+\begin{theorem}[A local bound at every even size]\label{thm:local}
+Let $n\ge2$ be even. In any completion with $E\le n/100$ in some
+orientation, the smaller army has size at most $T$. Equality forces
+$E\le7$ and four displaced steps on the axes with at most one
+interchange of adjacent lines. For $n\ge12$ the local placements with
+$T$ queens of each colour come from exactly the templates satisfying
+$100E\le n$. The count at every even size is given in
+Section~\ref{sec:injective}. It agrees with Table~\ref{tab:counts} from
+$n=696$. This threshold is sharp. At $n=694$ there are exactly $16$
+fewer placements.
+For $n\ge70\,000$ the conclusions also hold
+if additions and removals of white on the two axes each have total length
+at most $n/137$.
+\end{theorem}
+
+For example, let $n=12k+2$ in the table. Number rows $i$ and columns $j$ from zero.
+In Figure~\ref{fig:rounding}B take white rows $i<6k$ and $i=6k+1$, and
+white columns $j<3k+1$ or $6k+2\le j<9k+2$. The white pencil tests are
+\[
+ i+j+1<n,\qquad i-j<-4k-1\quad\text{or}\quad 0\le i-j<4k+1.
+\]
+Filling the agreements gives $(T,T)$. This is entry 83, indexed from zero,
+in both relevant parts of the catalogue. Four of the 28 axis pairs for
+this residue require an interchange. They account for 32 labelled
+placements. No other residue requires an interchange.
+
+\begin{theorem}[Two restrictions on possible exceptions]\label{thm:restrictions}
+Let $n\ge2$ be even. In a completion let $a,c$ count white rows and
+columns and put $j_0=|a-n/2|+|c-n/2|$. Each condition below gives the bound
+$T$ on the smaller army, attained with balanced axes.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+\item One axis consists of two consecutive halves of opposite colours.
+The other axis is arbitrary.
+\item $n\ge6\,228\,000+522\,000j_0$. In this case a placement reaching
+$T$ belongs to the neighbourhood of Theorem~\ref{thm:local}.
+\end{enumerate}
+\end{theorem}
+
+The first assertion applies whenever one can colour vacant lines so
+that the two halves of an axis have opposite colours. In the second,
+the smallest possible $j_0$ is easy to read off a placement. On each axis
+take the excess, if any, of the larger occupied line count over $n/2$.
+Add these two excesses. The diagonals are unrestricted in both assertions.
+
+\paragraph{Relation to earlier work.}
+Bosch~\cite{Bosch1999} gave an integer programming formulation. Jubin
+rediscovered the construction~\cite{OEIS_A250000,Sloane2018}, and Yao
+and Zeilberger~\cite{YaoZeilberger2022} studied pentagonal regions.
+Clinch, Drescher, Huynh and Saffidine~\cite{CDHS2025} gave bounds and
+algorithms for ordinary and toroidal boards. The limiting density on
+ordinary boards was determined in~\cite{Density} and independently by
+Nazarov~\cite{Nazarov2026}. The value $a(49)=349<350$~\cite{Davies2026Shortfall}
+shows that rounding down cannot work at all sizes.
+
+\paragraph{Proof strategy.}
+The only inputs from~\cite{Density}, called Paper~I, are finite results on
+multiples of twelve. Section~\ref{sec:global} states them explicitly.
+Their certificates are in the companion archive~\cite{DensityCode}.
+We compare with the nearest such square twice. A first estimate locates
+the axes. Balancing the axes on the least occupied lines
+then limits how many diagonal errors can affect the border. Counting
+each colour separately brings us into the neighbourhood of
+Theorem~\ref{thm:local}. Inside it, an optimized price for the two colours
+and a lattice comparison leave only $3/8$ of a queen in the upper bound.
+The largest fractional remainder is $28/48$, so the bound rounds as claimed.
+
+Sections~\ref{sec:local}--\ref{sec:catalogue} prove the local theorem and
+its classification. Section~\ref{sec:global} proves Theorem~\ref{thm:main}
+and gives quantitative estimates for the occupied sets. The two parts of
+Theorem~\ref{thm:restrictions} use different arguments. Section~\ref{sec:half}
+keeps the fixed half split in a sample of the board. Sections~\ref{sec:orient}--\ref{sec:border}
+control 42 diagonal positions in each sample, then use the resulting
+estimate to pay for a symmetric change of side length.
+
+\section{Agreement counts and sharp lower bounds}\label{sec:counts}
+Use zero-based indices $i,j$ for row and column. Their centres are
+$y=i+1/2$, $x=j+1/2$. Thus the pencil arguments are the integers
+$s=x+y=i+j+1$ and $\rho=y-x=i-j$. Write $W_+,W_-$ for the counts of
+white and black agreements. At fixed axes, give white price $p$ and
+black price $q=1-p$. For the pencil pair $P$ put
+\[
+ H_p(P)=pW_++qW_-,\qquad V(p)=\max_P H_p(P),\qquad
+ U=\min_{0\le p\le1} V(p).
+\]
+If the smaller army has size $m$, each consistent completion has
+$H_p(P)\ge m$ for every price, whence $m\le U$. The price may depend
+on the axes. Each cell is counted at that same price.
+
+\subsection{The lower bound and two further completions}
+Set $h_0=n/2$, $a=\fl{n/4}$ and $t=\fl{n/3}$. Take white lines
+\begin{equation}\label{eq:basic}
+ i<h_0,\qquad j<a\ \text{or}\ B\le j<C,\qquad
+ i+j<S,\qquad i-j<L\ \text{or}\ e\le i-j<F.
+\end{equation}
+With $(B,C,S,L,e,F)=(h_0,n-a,n,-t,0,t)$ the smaller count is $T$ at
+every even size, and both axes are balanced. Hence $a(n)\ge T$.
+For later use put
+\[
+ R(n)=\fl{(7n^2+12)/24}=2T+\ind_{12\nmid n}.
+\]
+The identity follows by taking $n$ modulo twelve. With the same half rows
+there are balanced columns and two pencil choices on those columns, each
+of total $R(n)$ and with opposite weak signs of $W_+-W_-$. At $12\mid n$
+use the basic choice twice. For $n\equiv2,4,8,10$ increase $F$ to $t+1$,
+then for the second choice apply a half turn and exchange colours.
+The axes are unchanged. For $n\equiv6$ take
+\[
+ (B,C,S,L,e,F)=(h_0-1,n-1-a,n-1,1-t,e,t+1),\qquad e=0,1.
+\]
+These witnesses yield $U\ge R(n)/2$ for some balanced axes at every even size.
+
+Here and below the following short calculation verifies counts on entire
+arithmetic progressions. A half turn and colour exchange replace
+$(a,B,C,h_0,S,L,e,F)$ by
+\[
+ (n-C,n-B,n-a,n-h_0,2n-1-S,1-F,1-e,1-L),
+\]
+so it suffices to count white agreements. Use inclusion and exclusion on
+the corners $(X,Y)$ of each white rectangle. Take the three strict
+difference cutoffs $g=L,e,F$ with signs $+,-,+$. A quadrant starting
+at $(X,Y)$ asks for $u,v\ge0$ integral with
+\[
+ u+v\le l=S-1-X-Y,\qquad v-u\le b=g-1+X-Y.
+\]
+For $v\le b$ the length is $(l+1-v)_+$, and for $v>b$ it is
+$(l+b+1-2v)_+$, where $z_+=\max(z,0)$. These are arithmetic progressions.
+
+\paragraph{Checking a progression.}
+Write $n=12k+r$. We use the same arithmetic here and in
+Sections~\ref{sec:catalogue}--\ref{sec:global}.
+For $k=k_0+u$, $u\ge0$ integral, store an integer-valued quadratic as
+\[
+  (a,b,c)\qquad\longleftrightarrow\qquad a+bu+c\binom u2 .
+\]
+The program \texttt{catalogue/progression.py} multiplies two nonconstant
+expressions only if both are affine, using $u^2=u+2\binom u2$.
+It takes a floor quotient or remainder modulo $d>0$ only if $d$ divides
+both $b$ and $c$. It orders two endpoints only if their difference
+is constant or affine with initial value and slope of the same strict
+sign. In particular every minimum and maximum used in counting a quadrant
+is valid on the whole progression.
+
+Take $r=2,4,\ldots,12$. With $k_0=3$, \texttt{catalogue/attain.py}
+sums the 864 signed quadrant pieces for the three choices and both
+colours. It checks the stated identities and signs, including equality
+of the smaller basic count to $T$. For $k=0,1,2$ it counts the
+agreements directly.
+
+\subsection{A cut on the pencils}\label{sec:cut}
+A pencil bit is one for white and zero for black. The elementary identity
+\begin{equation}\label{eq:cut}
+ uSD+v(1-S)(1-D)=v+uS-vD-(u+v)S(1-D)
+\end{equation}
+turns a cell with nonnegative rewards $u,v$ into a constant, two linear terms
+and a directed edge of capacity $u+v$. Give the source side bit one.
+A term $aS$ for $a\ge0$ is the constant $a$ less a source edge of capacity
+$a$. For $a<0$ use an edge to the sink of capacity $-a$. Maximizing the
+total therefore amounts to finding a minimum cut. A feasible flow of the
+same value proves optimality. In particular one may add arbitrary linear
+terms to the pencil bits. One may also fix a few bits and take the maximum
+over their assignments.
+
+The same identity gives supermodularity. If $P,P'$ are pairs of pencil
+words and $\vee,\wedge$ act bitwise, then
+\begin{equation}\label{eq:super}
+ H_p(P)+H_p(P')\le H_p(P\vee P')+H_p(P\wedge P').
+\end{equation}
+We shall exploit this inequality even when the bounding pair is far from
+the maximizer.
+
+\section{The one per cent neighbourhood}\label{sec:local}
+
+Let $D$ be the first moment of the same changes counted by $E$, weighting
+each point by its distance to the nearest switch on its own axis. For
+example, a solid displacement by $a$ contributes $|a|$ to $E$ and
+$a^2/2$ to $D$. Both $E$ and $D$ use the continuous reference, even at
+half-integral cuts.
+
+\begin{proposition}[Local price]\label{prop:price}
+For even $n\ge2$ and $E\le n/100$ there is a price $p$ such that
+\begin{equation}\label{eq:local}
+ V(p)\le \gamma n^2+\frac38-
+       \max\left\{\frac{E^2}{750},\frac{D}{512}\right\}.
+\end{equation}
+There is a second version for $n\ge70\,000$. Let $d_+,d_-$ be the total
+white additions and removals on the two axes, in cell units, so
+$d_++d_-=E$. The same estimate holds if $d_+,d_-\le n/137$.
+\end{proposition}
+
+We call these the total and directed bounds, respectively. When
+additions and removals nearly balance, the directed bound allows more
+disagreement. This is exactly the situation on entering from a nearby
+multiple of twelve.
+
+For $n<100$, integrality gives $E=0$. The half-row bound of
+Section~\ref{sec:half} applies with $p=1/2$ and gives
+$V(1/2)\le R(n)/2\le\gamma n^2+1/4$. Its proof is independent of this
+section. Henceforth $n\ge100$.
+
+We give the details of the local comparison because the size of its
+constant term matters. We first restore all axis errors outside four
+windows, changing the pencil labels as needed. Inside each window we
+replace the axis by a step of the same mass. A relaxation which tests only
+one diagonal at each candidate cell measures the loss from undoing these
+replacements. The constant $3/8$ comes from sampling six corners of a
+piecewise linear function.
+
+\subsection{Packing and the price}
+Use closed windows around the row switch and the three column switches,
+in that order, with radii
+\[
+ n/28,\quad w,\quad n/8,\quad w,\qquad
+ w=\begin{cases}n/16-1& n<3400,\\ 23n/372&n\ge3400.\end{cases}
+\]
+For the directed bound use radii $n/24,n/15,2n/15,n/15$ instead.
+Keep only unit cells wholly in a window. Call the part of $E$ inside the
+windows $E_0$, and write $E_f=E-E_0$. All far errors are whole lines.
+The \emph{near axes} agree with the reference outside the windows and
+with the given axes inside. Pack each window in the direction of its
+original step, preserving its white count. Write the resulting integer
+endpoints as
+\[
+ (H,A,B,C)=(n/2,n/4,n/2,3n/4)+z,\qquad z=(h,a,b,c).
+\]
+Thus white rows end at $H$ and white columns occupy $[0,A)\cup[B,C)$.
+Put
+\begin{equation}\label{eq:tilt}
+ m_0=h-b,\qquad J=h+a-b+c,\qquad Z=n+2a-2c,\qquad
+ p=\frac12-\frac JZ,\quad \alpha=2p-1 .
+\end{equation}
+Here $m_0,J$ are integers, $\|z\|_1\le E_0$ and $|Z-n|\le2E_0$.
+In the total bound $E_0\le E\le e=\fl{n/100}$. In the directed bound
+$E_0\le 2n/137$ and $|J|\le n/137$ since $J$ is the net near addition.
+In both cases $|\alpha|\le1/49$ and $p,q\ge24/49$.
+The price stays fixed throughout the comparison. Its
+purpose is to cancel the leading change in the packed score when the
+pencil thresholds move.
+
+\subsection{Restoring the far lines}\label{sec:clip}
+\begin{lemma}\label{lem:clip}
+Starting from any pencil pair, one can pass to the near axes and a new
+pencil pair, gaining at least $nE_f/1024$ in $H_p$. The new pencils agree with the reference
+\begin{equation}\label{eq:reference}
+ s<n,\qquad \rho<-n/3\quad\text{or}\quad 0<\rho<n/3
+\end{equation}
+for white outside the following bands. The entries are radii in cells.
+\[
+\begin{array}{c|ccc}
+ &s=n&\rho=0&\rho=\pm n/3\\ \hline
+ \text{total},\ 100\le n<3400&n/24+1&n/16+2&n/48+1\\
+ \text{total},\ n\ge3400&4n/93&6n/93&2n/93\\
+ \text{directed}&n/30&n/20&n/60
+\end{array}
+\]
+\end{lemma}
+
+\begin{proof}
+Work with the doubled score $K_\alpha=2H_p$. The gain on a line is the
+change on making it white from black. At each cell with other labels
+$r,c',d$ the gain is
+\[
+ (1+\alpha)rc'd-(1-\alpha)(1-r)(1-c')(1-d).
+\]
+Allow fractional labels by multilinearity. The gain is increasing in each
+of the three labels with Lipschitz constant at most
+$1+|\alpha|\le n/(n-2E_0)$, and at most $50/49$.
+On the reference axes take cell averages. On a pencil line the total
+weight of equal-colour candidates is at most $n/2$. Indeed at an integer
+argument the row and column unit intervals match, and an interval of
+length $n/2$ meets the periodic reference columns in length $n/4$ of each
+colour.
+
+For the total bound, at any stage let $d_+,d_-$ count the white additions
+and removals relative to these axes, including fractional changes. Then $d_++d_-\le e$ and
+$\alpha_+\le2d_-/(n-2e)$ since only the net change inside the windows
+sets the tilt. At fixed opposite pencil the increase of a pencil gain
+over the untilted reference is at most
+\begin{equation}\label{eq:lambda}
+ \lambda=\frac{ne}{n-2e}\le\frac n{98}.
+\end{equation}
+For an axis line let $g$ be the untilted gain on the reference and $v$ the
+sum of the two eligible lengths there, counting only cells where the other
+three labels agree. The actual gain is at most
+\begin{equation}\label{eq:axisgain}
+ g+\frac{n d_+ +2v d_-}{n-2e}
+ \ \le\ g+\frac{e\max(n,2v)}{n-2e}.
+\end{equation}
+For a far white addition under restoration one may replace $e$ by $e-1$
+in the last numerator. The line itself affects neither its gain nor the tilt.
+
+\paragraph{Clipping.}
+Suppose whitening any subset of the black bits of an upper pencil pair
+$P^+$ costs at least $\lambda$ per changed bit in total on the untilted
+reference. Add the bits successively with the same opposite pencil on both
+boards. By~\eqref{eq:lambda} and~\eqref{eq:super},
+\[
+ K_\alpha(P)-K_\alpha(P\wedge P^+)
+ \le K_\alpha(P\vee P^+)-K_\alpha(P^+)\le0 .
+\]
+Any excess cost per bit gives an equal lower bound on the gain in this
+clipping step. A half turn and colour exchange give the lower clip. This
+operation sends $z$ to $(-h,-c,-b,-a)$, fixes $Z$ and negates $\alpha$.
+
+\paragraph{Paying for the extreme sums.}
+First force $s\ge7n/4$ black and $s\le n/4$ white.
+In the first corner both coordinates lie wholly in the last quarter.
+Charge a lost white agreement to its row, a far white addition.
+Only added white columns can contribute, at most $n/100$ even in
+the directed case. Allow a payment $\pi(y)=n/90$ for each such row
+centre $y\ge3n/4$, enough since $50/4900<1/90$. Put $\pi=0$ on
+earlier rows and reflect for low sums. Keep these extreme sums fixed
+during clipping. We recover the payments on restoring the rows.
+
+For the total bound, test each reference-black far line at the upper
+pencils, taking $\pi=0$ for columns. Require
+\begin{equation}\label{eq:far}
+ g+\frac{(e-1)\max(n,2v)}{n-2e}+\pi\le -n/512 .
+\end{equation}
+By monotonicity this suffices whenever the pencils lie below the upper
+pair. Reflection tests the other colour. Once restored, the rows alone
+permit us to force $\rho>15n/28$ black and $\rho<-15n/28$ white without
+loss. In the directed bound use $13n/24$ in place of $15n/28$.
+
+\paragraph{Small boards.}
+Here we also need to recognize equality. In the total bound write
+$\delta=\gamma n^2+3/8-T$. For $100\le n<512$ require the left
+side of~\eqref{eq:far} to be strictly below $-2\delta$ as well.
+Maximize $K_0$ on the reference axes with a bonus
+$\lambda$ per white pencil bit. This gives the required cost for further
+whitening. Low sums have no black candidates and turn white automatically.
+The reflected lower pair maximizes with the opposite bonus. The pairs
+are ordered, since a crossing on $r$ bits would, on taking join and meet,
+improve the sum of the two objectives by at least $2r\lambda$.
+
+The verifier \texttt{local/clips.cpp} uses~\eqref{eq:cut}, separating even
+sums with odd differences from odd sums with even differences. It multiplies
+by $2(n-2e)$, so split columns have integral capacities and the bit bonus
+is $2ne$. A sum forced black has no incoming cell edge and may be fixed
+by a negative linear coefficient. The replay checks the flow, the attaining
+cut and the bands after the tail restriction. It tests~\eqref{eq:far}
+for rows starting at $n/2+\fl{n/28}$ and columns in
+\[
+ [\fl{5n/16}-1,n/2-\fl{n/8})\ \cup\ [\fl{13n/16}-1,n).
+\]
+Restore all passing lines and their reflections. On 26 of the 206 sides
+some lines remain, none owing the extra row payment.
+
+Fix each possible nonempty subset of the failing lines and their
+reflections as the remaining far edits, of size $t\le e$.
+Pin them in the reference. Choose a white addition to restore, reflecting
+and exchanging colours if necessary. For the near additions $u$ and
+removals $v'$ we have $u+v'\le d=e-t$ and $j=v'-u=-J$ integral. For
+each $-d\le j\le d$ put
+\[
+ \beta=\begin{cases}2j/(n-2e)&j\ge0,\\2j/(n+2e)&j<0,\end{cases}
+ \qquad \lambda'=\frac{n(d-j)}{2(n-2e)}.
+\]
+Since $\alpha\le\beta$ and $2u\le d-j$, the actual gains are bounded by
+the pinned gains at tilt $\beta$ plus $\lambda'$. Maximize with this
+tilt and bit bonus, using scale $2(n^2-4e^2)$. Only an upper clip is
+needed. The gain on the chosen line plus $\lambda'$ is at most $-n/512$
+and strictly below $-2\delta$. The 326 pinned optimizations cover
+all subsequent subsets too. Reapply the original clips at the end.
+
+\paragraph{A prefix comparison for $n\ge400$.}
+Use any positive bonus $\xi$ up to $n/97$, increased to $n/76$ from
+side 694 and to $2n/135$ from side $70\,000$. On the untilted
+reference maximize $K_0+\xi\,\#\{\text{white pencil bits}\}$, keeping
+the high sums black and the following bits white:
+\[
+ s\le n,\qquad \rho\le-n/3\quad\text{or}\quad
+ 0\le\rho\le n/3\quad\text{or}\quad \rho\ge3n/4.
+\]
+Fixing white bits cannot obstruct further whitening. These fixed bits
+alone ensure ordering with the reflected lower clip, even for different
+bonuses. We claim that some maximizer has white supports contained in
+\begin{equation}\label{eq:prefix}
+\begin{aligned}
+ &s<n+4\xi+1,\\
+ &\rho<-n/3+2\xi+2/3\quad\text{or}\quad
+ -6\xi-2<\rho<n/3+2\xi+2/3\quad\text{or}\quad \rho>3n/4-\xi .
+\end{aligned}
+\end{equation}
+
+Work in one parity class, with mesh two on each pencil.
+A sum $s=n+v$ with $n/4\le v<3n/4$ has no white candidate.
+It meets a whole black candidate at every difference in the indicated
+interval, by $(y,x)=(s+\rho,s-\rho)/2$.
+\[
+\begin{array}{c|ccc}
+ 40v/n &[10,19]&(19,29]&(29,30)\\\hline
+ 40\rho/n &(19,21)&(-11,-7)&(-10,-7)\\
+ \#\text{ sums at most}&9n/80+1&n/8+1&n/80+1\\
+ \#\text{ differences at least}&n/40-1&n/20-1&3n/80-1
+\end{array}
+\]
+If $r$ of the $b$ indicated differences are white, whitening
+one sum gains at most $\xi-(b-r)\le\xi r/b$ since $b\ge\xi$.
+Fix these sums black and add the indicated ratio of counts times
+$\xi$ to each difference bonus. This bounds the optimum above.
+The three ratios of counts admit the following upper bounds. The last
+column is an upper bound $\beta$ for the total bonus on the negative
+union, including the overlap. On the positive interval use $n/12$.
+\[
+\begin{array}{c|ccc|c}
+ n\text{ at least}&\multicolumn{3}{c|}{\text{ratio bounds}}&\beta\\\hline
+ 400&21/4&3&1/2&n/19\\
+ 694&5&261/100&39/100&n/19\\
+ 70\,000&23/5&251/100&17/50&2n/35
+\end{array}
+\]
+Use the last applicable row. In all cases
+$8\xi+15<2t_*$ for $t_*=7n/40-2\beta\le7n/100$.
+We will see that the increased bonuses go unused, so the bound is attained.
+
+At the remaining free sums, $0<v<n/4$, the white and black candidates
+have differences $-z$ and $z$ respectively, where
+\[
+ \text{white: } v<z\le n/2-v,\qquad
+ \text{black: } v<z\le n/2+v .
+\]
+An upper endpoint on the mesh has weight $1/2$ from a split column.
+As $v$ increases, the white range shrinks and the black range grows
+on the possibly black differences, since $0\le\rho\le n/3$ is fixed
+white. For any fixed differences the gains therefore decrease weakly.
+Choose a maximizer with the shortest possible white prefix. Write $n+v$
+for its last white sum, taking $v=-1$ or $0$ if there is no addition.
+Put $t=v+1$, so $0\le t\le n/4+1/2$ and $z\equiv t\pmod2$.
+
+\paragraph{Optimizing the differences.}
+With sums white up to $s<n+t$, the sum cut on any difference lies at
+an integer endpoint in the free coordinate. Write $f_\pm(z)$ for the
+black length less the white at $\rho=\pm z$. For free differences,
+\begin{equation}\label{eq:losses}
+\begin{aligned}
+ f_-(z)&=\begin{cases}
+ (z-t)_+/2 & z\le n/4,\\
+ \max(n/4-z,(n-t-3z)/2) & n/4\le z\le n/3,
+ \end{cases}\\
+ f_+(z)&=\begin{cases}
+ (3z-n-t)/2 & n/3\le z\le n/2,\\
+ \min(3n/4-z,(n-z-t)/2)& n/2\le z\le3n/4 .
+ \end{cases}
+\end{aligned}
+\end{equation}
+Indeed on $-z$ the black length is $\min(n/4,n/2-z)$ and the white
+length is $(n/4-z)_++\min(n/4,z,(z+t)/2)$. On $z$ these lengths are
+$\min(n/2,n-z)-\max(n/4,(n+t-z)/2)$ and $(n/2-z)_+$.
+Choose white precisely when the loss is less than the bonus.
+
+First $t<.18n$. Otherwise the last addition sees white weight at most
+$n/4-t+2$ but black weight at least $n/10-1$. Indeed $f_+(z)$ exceeds
+the bonus on $9n/20<z<13n/20$, even on the subinterval with bonus
+$n/12$. Thus the addition loses even including $\xi$.
+
+Suppose $t_*\le t<.18n$ and put
+\[
+ r=(n-t-2\xi)/3,\qquad p'=(n+t+2\xi)/3 .
+\]
+For the last addition, holding the differences fixed, the white gain
+$W$ and black loss $B'$ satisfy
+\begin{align*}
+ W&\le \xi+1+(n/2-v-r)/2+1/2+q',\\
+ B'&\ge (n/2+v-p')/2-1/2,\qquad
+ q'=2+2(t-t_*)/3 .
+\end{align*}
+At the ordinary bonus, white needs $z\le t+2\xi$ or $z\ge r>n/4$.
+For extra white choices with $7n/40<z<11n/40$, split at $n/4$.
+Below it we need $z<t+2\beta$, above it $3z>n-t-2\beta$.
+The two extra lengths are at most $t-t_*$ and a third as much,
+giving $q'$ on the mesh. Every $p'<z\le n/2+v$ is black, including
+the interval with increased bonus. The half-unit errors allow for
+half weight at an upper endpoint. Thus
+\[
+ W+\xi-B'\le(8\xi-2t+9)/3+q'=(8\xi+15-2t_*)/3<0.
+\]
+This proves $t<t_*$. The same tests now show that all intervals
+of increased bonus stay black.
+
+\paragraph{The last sum.}
+For a sharp bound when $v>0$, compare the optimized scores at $t$ and
+$t-2$, allowing the differences to change. Keep the formulas for $r,p'$.
+For $z\le n/4$ the gain at $-z$, starting at $z=t+2j$, $j\ge0$, is
+$(\xi-j)_+-(\xi-j-1)_+$ by~\eqref{eq:losses}. This telescopes to
+$\xi$ since $t+2\xi<n/4$. Smaller $z$ give zero.
+
+Write $R(b)=\min\{1,(3b/2)_+\}$. The remaining white gains at $-z$
+and the black losses at $z$ are respectively
+\[
+ R(z-r)\quad(z\le n/2-v),\qquad
+ R(z-p'+2/3)\quad(z\le n/2+v),
+\]
+again with half weight at an upper endpoint. To see this, near $r$ the
+new white surplus is $\xi-f_-(z)=3(z-r)/2$, one more than before.
+Near $p'$ the old black surplus was $3(z-p')/2+1$, one more than now.
+Taking differences of positive parts gives the two ramps. Away from
+the transitions the relevant differences stay fixed and the ramps give
+zero or one, including on the prescribed bits.
+
+For either sum of $R(z-c)$ up to $b=n/2\mp v$, let $\theta\in[0,2)$
+be the distance from $c$ to the first mesh point at or above it.
+Beyond that term all summands are one up to the endpoint rule.
+The sum differs from $(b-c)/2$ by
+$R(\theta)-(1+\theta)/2\in[-1/2,1/6]$. Thus the net gain including
+the sum bonus is at most
+\[
+ 2\xi+\frac{n/2-v-r}{2}+\frac16
+      -\frac{n/2+v-p'}2+\frac16=\frac{8\xi-2v+2}{3}.
+\]
+It must be positive by minimality of the prefix. Hence $v<4\xi+1$
+and $t+2\xi<6\xi+2$, also true for an empty addition. Applying
+\eqref{eq:losses} gives~\eqref{eq:prefix}.
+
+\paragraph{Axis margins.}
+For the total bound use $\xi=\lambda$ below 3400 and $\xi=n/97$ thereafter.
+Then~\eqref{eq:prefix} and its reflection give the bands in the lemma
+after fixing the difference tails. To test~\eqref{eq:far}, enlarge the
+white sets to the upper bounds just proved. For $512\le n<3400$ take
+the largest integer $v<4\xi+1$ and use $s\le n+v$ and the bounds
+$-r,-t-2\xi,p',3n/4-\xi$ on the differences. Round each cut to the
+half-integer separating the indicated labels. At a fixed line centre
+these pencil cuts are then exact on unit cells of the other axis.
+Use the same index ranges as for the small boards. The verifier
+\texttt{local/coarse.py} intersects intervals for the three other labels.
+Their eligible lengths are piecewise affine in the tested position, so
+it suffices to check endpoints and crossings of interval bounds, taking
+the maximum of the two affine tests on each piece. At $36\,053$ knots
+on $1444$ sides, the least remaining margin divided by $n$ is
+$1089/178784>1/512$, including the row payments.
+The doubled gain per far line exceeds two throughout this range.
+
+For $n\ge3400$ divide coordinates by $n$. Use sum cut $1+4/93$ and
+difference cuts $-1/3+2/93,-6/93,1/3+2/93,3/4-1/93$. With error
+$\max(1/98,v/(49n))$ in~\eqref{eq:axisgain}, where $v$ again denotes
+total eligible length, and the row payments above,
+the least margin is $25/4557$. This takes 23 knots on the two
+row intervals starting at $15/28$ and split at $3/4$, and the
+column intervals $[1/4+23/372,3/8],[3/4+23/372,1]$.
+A tested centre can miss its range by at most half a cell. Sampling the
+other coordinate at centres costs at most another half cell per pencil
+jump. Each of five jumps therefore costs at most $50/49$ in doubled
+score. Since $25n/4557-5(50/49)>n/512$, the required gain remains.
+
+\paragraph{Directed bounds by interpolation.}
+The cost of clipping can be high when all the far edits are present.
+We restore them continuously, taking advantage of the cheaper clips
+towards the end. Multiply the far edits by $\theta\in[0,1]$, with
+$\theta=0$ giving the near axes. Let $A_+,A_-$ be the near additions
+and removals and $F_+,F_-$ the far ones. Put $b_0=n/137$, so
+$A_\pm+F_\pm\le b_0$.
+
+In the white direction the numerator in~\eqref{eq:axisgain} is now
+bounded by
+\[
+ n(A_++\theta F_+)+2v(A_--A_+)_+
+ \le \max(n,2v)(b_0+\theta F_+)
+\]
+with denominator $n-2E_0$. On a pencil take $2v\le n$. Since
+$E_0\le2b_0-F_+$, we have
+\[
+ \frac{b_0+\theta F_+}{n-2E_0}
+ \le\max\left\{\frac1{133},\frac{1+\theta}{135}\right\}
+ =:\omega(\theta)
+\]
+by testing $F_+=0,b_0$. The same bound holds for black. Thus we
+may clip with $\xi=n\omega(\theta)\le 2n/135$ at every parameter.
+At $\theta=0$ this gives the directed bands of the lemma.
+
+With the extreme sums fixed let $V_0(\theta)$ be the maximum doubled
+score. It is a maximum of finitely many quadratics, hence continuous
+and piecewise differentiable. At each differentiability point take a
+clipped maximizer. Its derivative with those pencils held fixed equals
+$V_0'(\theta)$ by tangency. This derivative is a sum of far-line gains,
+with signs reversed on the removals.
+
+For each of the four axis ranges we bound the average gain per line,
+including the initial row payment. Use the previous intervals with
+the starting row at $13/24$ and column radii $1/15,2/15,1/15$. Divide
+$[0,1]$ into 24 equal parts. At each right endpoint use the preceding
+sum and difference cuts with $1/93$ replaced by
+$\omega(\theta)+1/70\,000$, covering the additive constants in
+\eqref{eq:prefix}. Use error $\omega(\theta)\max(1,2v/n)$. These
+bounds apply throughout the part by monotonicity. Enlarging the white
+sets increases $g$ by at least the absolute change in $v$, so the error
+term respects the same comparison. For each range the average of
+the 24 upper bounds is below $-1/420$ in units of $n$, by the same
+interval test at $547$ knots. The sampling allowance $5(50/49)$
+leaves a loss of at least $n/512$ since $n\ge70\,000$. Integrating from
+zero to one proves the directed bound and completes the lemma.
+\end{proof}
+
+\subsection{A relaxation with one test per cell}\label{sec:routing}
+Retain just the sum test for white candidates in columns $x>t$ and for
+black candidates in columns $x<U_1$. Retain just the difference test
+elsewhere. Split a column at a threshold in proportion to the lengths on
+its two sides. This \emph{routed score} bounds $H_p$ above, since each
+true agreement meets both tests. The columns in which a sum test can
+help a candidate differ by colour.
+
+Here are the thresholds and the comparison pencil labels. Put
+\begin{align*}
+ v&=(-h+2a+b+2c)/6,& K&=n+v,& t&=2n/3+v,& u&=n/3+v,\\
+ L_0&=-n/3-v,& R_0&=n/3-v,& U_1&=u+\eta,& q\eta&=4J(a-c)/(3Z).
+\end{align*}
+Define
+\[
+ R_-=\frac{J}{Z}\left(h+b+\frac23(a-c)\right),\qquad
+ R_+=\frac{J}{Z}\left(-h-b+2(a-c)\right),\qquad
+ L=L_0+\frac{R_-}q,\quad R=R_0+\frac{R_+}p.
+\]
+Use $s<K$ and $\rho<L$ or $m_0<\rho<R$ for white, with half weight
+to each colour at $\rho=m_0$. This last choice is a comparison value.
+On a pencil line define the \emph{load} as $p$ times the routed white
+length less $q$ times the routed black length. At an integer $s$ or $\rho$
+these lengths are exact for step axes. For example the column interval
+$(j,j+1)$ corresponds to the row interval $(s-j-1,s-j)$ on a sum,
+and to $(j+\rho,j+\rho+1)$ on a difference. Thus routing decouples the
+pencil choices even on the lattice.
+
+\paragraph{Ranges used in the calculation.}
+For the total bound $|v|\le n/300$ and $|\eta|\le n/3600$. For the
+directed bound these limits are $n/240$ and $n/3300$.
+In both cases $|R_\pm|\le 2E_0^2/Z$. The files
+\texttt{local/forms.py} and \texttt{local/windows.py} check all orders
+of endpoints below. After division by $n$ the checks are affine. For
+the total bound use the eight vertices $z/n=\pm e_i/100$, with $e_i$
+the coordinate vectors. For the directed bound $(h,a,-b,c)/n$ lies
+in the difference of two simplices with vertices $0,e_i/137$. Test
+the 21 distinct differences. In the three rows of Lemma~\ref{lem:clip}
+use both endpoints of $[0,1/100]$, $[0,1/3400]$ and $[0,1/70\,000]$,
+respectively, for $1/n$. Bound the shifts of $u,L_0,R_0$ independently,
+allowing another half cell at rounded pencil cuts. The windows round
+inwards. For example the largest positive outer difference still
+stops the black test before the $C$ window. The available widths are
+$n/16-1$, $23n/372$ and $n/15$, respectively.
+
+\paragraph{The packed integral.}
+Let $Q=z^{\mathsf T}Nz$ with
+\[
+ N=\begin{pmatrix}
+ 9&4&1&4\\4&20&-12&8\\1&-12&13&-12\\4&8&-12&20
+ \end{pmatrix}.
+\]
+For the packed axes the continuous integral of the routed comparison is
+\begin{equation}\label{eq:packed}
+ \gamma n^2-\frac Q{24}
+ +\frac{J(a-c)}Z\left(a+c-\frac23(b+h)\right)
+ -\frac{Jm_0|m_0|}{2Z}
+ +q\eta^2+\frac{R_-^2}{2q}+\frac{R_+^2}{2p}.
+\end{equation}
+To see this, start with $\eta=0$ and cuts $L_0,R_0$. On the three white
+column intervals $[0,A),[B,t),[t,C)$ the eligible lengths are
+\[
+ x+R_0-(x+m_0)_+-(x+R_0-H)_+,\qquad x+L_0,\qquad K-x.
+\]
+The reflected formulas give black. Integration yields the first four
+terms of~\eqref{eq:packed}. In the first interval the term
+$(x+m_0)_+$ contributes a correction at zero when $m_0<0$, and the
+reflected term does so when $m_0>0$. After separating these terms and
+clearing $Z$ the identities are cubic. The verifier checks them on a
+four-point grid in each of the four variables. Moving the black division
+from $u$ to $U_1$ gives $q\eta^2$, since its two row thresholds differ
+by $2|x-u|$. The outer loads are $q(L-\rho)$ and $p(R-\rho)$. Shifting
+their cuts to the zeros adds the last two triangle areas. The sum load
+is zero throughout its band by $p(C-t)=q(U_1-A)$.
+
+\paragraph{Where the three eighths enter.}
+The two section profiles are piecewise affine with compact support.
+On a unit interval a slope jump of $b$ at fraction $\theta$ contributes
+$b\theta(1-\theta)/2$ to the trapezoidal sum minus the integral, by
+integrating a positive part. Integer knots cost zero. At an integer
+discontinuity use the average of the limiting values, as at $m_0$.
+There are only six possible positive jumps away from integer knots.
+\[
+\begin{array}{c|ccc}
+ &\text{sum endpoint}&\text{difference endpoint}&\text{outer cut}\\ \hline
+ \text{jump }p & t&-t&R\\
+ \text{jump }q & n+U_1&n-U_1&L
+\end{array}
+\]
+Indeed each rectangle has a trapezoidal section, with positive jumps
+only at its ends. The sum rectangles on $[t,C)$ and $[A,U_1)$ switch
+on their common weighted plateau. The difference rectangles on $[B,t)$
+and $[U_1,B)$ each have one end at $m_0$. All other rectangle endpoints
+are integral. The two outer cuts have the stated jumps by their loads.
+The entire sampling cost is consequently at most $3(p+q)/8=3/8$.
+
+\subsection{Undoing the packing}\label{sec:irregular}
+Let $\delta_i$ be the signed change of the white indicator from the
+packed step in window $i\in\{H,A,B,C\}$. Its two signs each occur
+$\kappa_i$ times. Let $M_i$ be the sum of the distances of the changed
+centres from the packed endpoint, and $M=\sum_i M_i$. The signs lie on
+opposite sides, so $M_i$ is integral and $M_i\ge\kappa_i^2$, by taking
+the closest cells on either side. Also $2\sum_i\kappa_i\le E_0+\|z\|_1$.
+
+\paragraph{At the comparison pencils.}
+Expand the score in the four changes. The linear coefficient at a centre
+is $p$ times the white length less $q$ times the black length in this table,
+with $\bar t=\ce{t}-1/2$ denoting the rounded boundary of a strict test.
+\[
+\begin{array}{c|ll}
+ &\text{White}&\text{Black}\\\hline
+ H&A-y+\bar R+(y-H)_+&y-\bar L-C+(H-y)_+\\
+ A&H-x-m_0&n-\bar K+x\\
+ B&x+\bar L+(B-x)_+&n-x-\bar R+(x-B)_+\\
+ C&\bar K-x&x+m_0-H
+\end{array}
+\]
+For instance at $H$ the white lengths are $A-(y-\bar R)$ and
+$(y-m_0-B)_+$. The half decision counts half of an end cell. At a
+fixed centre, subtracting a half-integral pencil boundary cuts the
+opposite coordinate at an integer. The slopes in the table and the
+zero sums of the $\delta_i$ give a loss of at least $\min(p,q)M$.
+
+On $H\times B$ the product coefficient is $q+\alpha D^*$, where $D^*$
+is the comparison white difference bit. The constant part sums to zero,
+leaving a cost at most $4|\alpha|\kappa_H\kappa_B\le2|\alpha|M$.
+On $H\times A$ subtract the constant $p$ from $p\ind_{\rho<R}$.
+The remaining products have $\rho\ge R$, $y>H$ and $x<A$. Treat the
+reflected products at $H\times C$ in the same way.
+
+\paragraph{Changing the pencil bits.}
+The sum load stays zero. Its contributing columns in the two outer
+windows see constant rows throughout the band and the changes have zero
+mass. On the middle difference band the packed lengths are
+\[
+ A+\min(\rho,0)+(m_0-\rho)_+,\qquad
+ n-C-\max(\rho,0)+(\rho-m_0)_+ .
+\]
+The changes at $H,B$ add a common nonnegative amount $e(\rho)$ with
+\begin{equation}\label{eq:overlap}
+ \sum_{\rho\text{ in middle band}} e(\rho)\le M_H+M_B.
+\end{equation}
+Extend just the decreasing row step and the increasing middle column
+step, with their changes, to the real line. At a fixed difference
+their white and black overlap lengths differ by $m_0-\rho$. Indeed the
+difference of the integrands is the sum of the white indicators minus
+one, so the edits integrate to zero. The common excess above the packed
+positive parts is therefore nonnegative. Integrate the white excess
+on $[-2n,2n]$. The linear terms integrate $\delta_H,\delta_B$ against
+$2n+y-B,2n+H-x$ respectively and the product integrates to zero.
+This gives $M_H+M_B$. The excess vanishes outside this range and is
+affine between consecutive integers, since all edited endpoints are
+integers. Its integer sum equals the integral, proving~\eqref{eq:overlap}.
+
+Thus the extra load costs at most $|\alpha|M$. The packed load is
+$\alpha(|\rho-m_0|-|\rho|)/2$ by $p(A+n-C)=n-C-m_0/2$. If $Jm_0\ge0$,
+only the interval between $m_0/2$ and $m_0$ can improve, with half weight
+at $m_0$. The arithmetic progression sums to
+$|\alpha|(m_0^2+\ind_{m_0\ {\rm odd}})/8\le|\alpha|m_0^2/4$.
+The fourth term of~\eqref{eq:packed} pays this. If $Jm_0<0$, each
+argument costs at most $|Jm_0|/Z$.
+
+On the positive outer band the lengths are $H-\rho-e_+$ and $B-U_1$
+with $0\le e_+\le\kappa_A$. The entire row window is sampled, and only a
+deleted white column can cost an agreement. Let $A_l$ be the left
+end of the $A$ window. Up to $\rho=H-A_l$ the load remains positive.
+Indeed $R_0-\rho\ge n/80$ and $\kappa_A\le n/100$ in the total bound.
+For the directed bound $R_0-\rho\ge n/108$ and $\kappa_A\le n/137$.
+For this last estimate, if packing extends the white step, all excess
+white beyond the packed endpoint counts towards the white additions.
+If packing shortens the step, use removals instead. In both cases
+$p(R_0-\rho-\kappa_A)>2E_0^2/Z$. A gain from moving the
+bit can arise only at $H-A_l<\rho<R$. Every missing pair there uses a
+positive row edit above $H$ in index and a deleted column below $A$.
+These pairs are disjoint from the products with $\rho\ge R$ already
+charged. Their joint cost is at most $p\kappa_H\kappa_A$. On the
+negative band the lengths are $t-B$ and $n-H+\rho-e_-$, with
+$0\le e_-\le\kappa_C$. Reflection gives $q\kappa_H\kappa_C$.
+
+\subsection{Collecting the losses}
+Let $l$ be the number of integer arguments in the middle band. Define
+\begin{align*}
+ G={}&\frac Q{24}
+ -\frac{J(a-c)}Z\left(a+c-\frac23(b+h)\right)
+ -\frac{l+E_0/2}Z(-Jm_0)_+\\
+ &\hspace{15mm}-q\eta^2-\frac{R_-^2}{2q}-\frac{R_+^2}{2p}.
+\end{align*}
+Since $|m_0|\le E_0$, the preceding argument bounds the maximum routed
+score on the near axes over all allowed pencil choices by
+\begin{equation}\label{eq:routed}
+ \gamma n^2+\frac38-G-\big(\min(p,q)-3|\alpha|\big)M
+          +p\kappa_H\kappa_A+q\kappa_H\kappa_C .
+\end{equation}
+This estimate will also let us count the cost of individual pencil choices.
+
+\begin{proof}[Proof of Proposition~\ref{prop:price}]
+Use common bounds $\epsilon=2/137$, $Z_0=1-2\epsilon$ and $p_0=24/49$.
+Thus $E_0\le\epsilon n$, $Z\ge Z_0n$ and $|J|\le n/100$.
+Write $u'=h+b$, $v'=a-c$. Completing the squares gives
+\[
+ q\eta^2+\frac{R_-^2}{2q}+\frac{R_+^2}{2p}
+ \le C=\frac{(u')^2-4u'v'/3+4(v')^2}{10^4 Z_0^2p_0}.
+\]
+In the three rows of Lemma~\ref{lem:clip} the middle band has at most
+$n/8+5$, $12n/93+1$ and $n/10+1$ integers respectively. In particular
+$l+E_0/2\le9n/50$, using $E_0\le n/100$ in the first row.
+Since $|a+c-2(b+h)/3|\le E_0$, the loss $G$ is at least the minimum of
+\[
+ Q/24-C-\frac J{Z_0}\big(\sigma\epsilon v'-t m_0\big),
+ \qquad \sigma=\pm1,\quad t\in\{0,9/50\}.
+\]
+Let $(w_i)=(11,10,19,10)$. Subtract $Q/35$ and, separately,
+the diagonal form $(50/750)\sum_i z_i^2/w_i$. In every case the
+leading principal minors are positive, by \texttt{windows.py}. Hence
+\[
+ G\ge\max\left\{\frac Q{35},\frac{50}{750}\sum_i\frac{z_i^2}{w_i}\right\}
+ \ge\frac{\|z\|_1^2}{750}.
+\]
+Cauchy's inequality and $p^2+q^2\le25/49$ bound the two outer products
+in~\eqref{eq:routed} by $5M/14$. Since $\min(p,q)-3|\alpha|\ge3/7$,
+Lemma~\ref{lem:clip} now gives
+\begin{equation}\label{eq:net}
+ V(p)\le\gamma n^2+3/8-G-M/14-nE_f/1024 .
+\end{equation}
+Let $e_i,D_i$ be the contributions of window $i$ to $E,D$.
+The first moment equals its packed value plus $M_i$, since the edit
+from the step has mass zero and its two signs are separated by the step.
+On the other hand the two sides of the reference cut have error masses
+$(e_i\pm z_i)/2$. Filling each from the cut outwards minimizes the moment.
+Thus
+\[
+ \frac{z_i^2}2+M_i=D_i\ge\frac{e_i^2+z_i^2}4,\qquad
+ E_0^2\le50\sum_i\frac{e_i^2}{w_i}\le750G+20M .
+\]
+Here we used Cauchy's inequality with $\sum w_i=50$ and $w_i\ge10$.
+Now $E^2-E_0^2\le 4nE_f/137$ and $D\le\|z\|_1^2/2+M+nE_f/2$.
+Together with~\eqref{eq:net} this proves both bounds in~\eqref{eq:local}.
+\end{proof}
+
+\begin{proof}[Proof of the local upper bound and the interchange assertion]
+The six remainders $7n^2\bmod48$ in increasing order of the even
+residues are $0,28,16,12,16,28$. Thus
+\begin{equation}\label{eq:delta}
+ \delta=\gamma n^2+3/8-T\le23/24<1.
+\end{equation}
+Proposition~\ref{prop:price} implies $m\le T$. If $m=T$, then
+$E^2\le750\delta\le719<27^2$ and $E$ is integral. This also brings
+the directed case inside $E\le n/100$, since there $n\ge70\,000$.
+For $n<100$ we already have $E=0$. Otherwise use the total bound.
+On restoring a far line the undoubled gain would exceed $\delta$
+by the strengthened cut test below 512, the interval test below
+3400 and the bound $n/1024$ thereafter. The gain here is net of any
+corner payment. Thus $E_f=0$ and~\eqref{eq:net} gives $M\le13$.
+
+In fact the two outer costs in~\eqref{eq:routed} vanish.
+If $n<300$, then $\sum\kappa_i\le E\le2$ and
+$\kappa_H(\kappa_A+\kappa_C)\le1$. Even allowing both costs gives
+$3M/7\le\delta+25/49$, hence $M\le3$. So $E+M\le5$ in this range.
+For $n\ge300$ use $E+M\le n/100+13$. In either case a pair of edits
+at $H,A$ or $H,C$ has absolute difference at most $n/4+E+M$, below
+both $5n/16-1$ and $29n/93$. No such pair reaches either outer band.
+
+The moment loss is therefore at least $3M/7$. If $M\ge2$, then
+$Q/35\le23/24-6/7$, giving $Q<4$. For $n<300$ we also have
+$\|2z\|_1\le4$. The only vectors $2z$ on the allowed lattice with
+these bounds are zero and $\pm(0,1,2,1)$, by direct substitution
+(\texttt{catalogue/guards.py}). All have $J=0$ and the moment loss
+alone is at least one. For $n\ge300$ we have $Z\ge294$ and
+$J^2\le3Q/2$ by the inverse form. The combined loss is at least
+\[
+ \frac Q{35}+1-7|\alpha|
+ \ \ge\ 1-\frac{|J|}{21}+\frac{2J^2}{105}
+ \ \ge\ \frac{163}{168}>\frac{23}{24}.
+\]
+This too is impossible. Thus $M\le1$, allowing only an interchange
+of the two lines adjacent to one packed endpoint.
+\end{proof}
+
+\section{From four windows to 580 templates}\label{sec:catalogue}
+We classify placements with at least $T$ queens of each colour in the
+neighbourhood. We must preserve the occupants when changing pencil
+labels. Maximizing a price alone would lose this information.
+
+For any such axes,~\eqref{eq:routed} and the preceding proof give
+\begin{equation}\label{eq:filter}
+ V(p)\le T+\Delta,\qquad
+ \Delta=\delta-Q/35-3M/7\ge0,\qquad M\in\{0,1\}.
+\end{equation}
+Below side 100 take $p=1/2$ and $Q=M=0$ as before.
+Thus $Q\le805/24$ and $J^2\le3Q/2$ gives $|J|\le7$. The diagonal of
+$N^{-1}$ is $(19/12,5/4,55/12,5/4)$. Bound each squared displacement
+by $Q$ times the corresponding entry. Since $h,b$ are integers and
+$a,c$ are multiples of $1/2$, we obtain
+\[
+ |h|\le7,\qquad |a|,|c|\le6,\qquad |b|\le12 .
+\]
+For $M=1$ interchange the two lines with indices $-1,0$ relative to
+one packed endpoint. All candidate axes agree with the reference
+beyond distance 15 from the switches.
+
+\subsection{Forcing all but a bounded set of lines}
+First suppose $n\ge694$. Normalize sums $s\le3n/8$ or
+$s\ge13n/8$ and differences $|\rho|>15n/28$ to the only possible row
+colour there. No queen is lost. Use~\eqref{eq:prefix} with $\xi=n/76$.
+By~\eqref{eq:lambda} each change in clipping would gain more than
+one in undoubled score on average, since $n/76-n/98>2$. This
+contradicts~\eqref{eq:filter}. Thus all deviations of the normalized
+pencils lie in bands of radii
+\[
+ n/18\quad\text{at }s=n,\qquad n/12\quad\text{at }\rho=0,\qquad
+ n/36\quad\text{at }\rho=\pm n/3.
+\]
+For these wider bands the routed calculation still applies.
+All edited lines lie within $E+1\le n/48$ of a switch, by the
+interchange assertion. Use these smaller axis windows in the endpoint
+tests of \texttt{windows.py}, with $1/n$ ranging from zero to $1/694$.
+The middle band has $l\le n/6+1$, so $l+E/2\le9n/50$ as before.
+
+There are two further nonnegative losses whose sum is at most $\delta$.
+The first is the gap from the maximum routed score to the chosen routed
+score, additive over pencil lines. The second is the routed candidate
+weight absent from the true score, additive over cells. This follows
+from~\eqref{eq:routed} and $H_p\ge T$. We use only parts of these losses.
+
+\paragraph{Outer differences and sums.}
+The bounds on $z$ give $|v|<8$ and
+$|U_1-u|,|L-L_0|,|R-R_0|\le1/3$. Indeed each shift is at most
+$2|J|E/(Z\min(p,q))\le14/48$.
+The outer loads are exactly $q(L-\rho)$ and $p(R-\rho)$ here.
+A wrong decision two units from the actual zero costs at least
+$48/49>\delta$. Thus only
+\begin{equation}\label{eq:outerfree}
+ |\rho-L_0|<3\qquad\text{or}\qquad|\rho-R_0|<3
+\end{equation}
+need be retained at the outer cuts.
+
+If a sum $s\ge K+7$ in its band is white, take columns
+$j=\ce t,\ce t+1$. Both cells have white axes and are routed wholly
+to the sum. Their differences satisfy
+$\rho-L=s-2j-1-L\ge1$. A black difference wastes $p$ at the
+cell. A white difference costs at least $24/49$ in its own routed
+score, or is forbidden outside the band. Indeed $-n/2<\rho<-n/4$.
+If $s\le K-7$ is black use $j=\fl{U_1}-1,\fl{U_1}-2$ instead.
+Both cells are black candidates routed to the sum and
+$R-\rho\ge1$, with $n/4<\rho<n/2$. The same alternatives apply.
+The axis ranges follow from $|s-n|\le n/18$ and the bounds on the
+thresholds. The two differences are distinct, so either test costs
+at least $48/49$. This leaves only
+\begin{equation}\label{eq:sumfree}
+ |s-K|<7 .
+\end{equation}
+
+\paragraph{Middle differences.}
+For $48\le\rho\le n/12$ take $i=n/2+10,n/2+11$.
+Both cells have black axes, with $n/3+12<j<n/2-20$, and are routed
+to the difference. Their sums $2i-\rho+1\le n-25$ are white.
+A black difference wastes both cells. For $-n/12\le\rho\le-48$
+take $i=n/2-12,n/2-11$. Now the cells have white axes with
+$n/2+20<j<2n/3-12$ and sums at least $n+25$, forcing the difference
+black. We retain
+\begin{equation}\label{eq:midfree}
+ |\rho|<48 .
+\end{equation}
+In total there are at most 14 free sums and 107 free differences.
+
+\subsection{One search for each residue modulo twelve}
+Fix $n=12k+r$, $0\le r<12$ even. Use the baseline
+\[
+ s\le\fl K,\qquad \rho<\ce{L_0}\quad\text{or}\quad 0\le\rho<\ce{R_0}.
+\]
+It respects the forced labels. Encode a choice by the bits it toggles.
+A step of twelve shifts the quarter cuts by odd integers, but the
+free pencil indices by even integers. Thus crossing parities are fixed.
+The search in \texttt{catalogue/classify.py} works with triples
+\[
+ (g,w,b')\quad\longleftrightarrow\quad
+ (W_+-T,W_--T)=(gk+w,-gk+b').
+\]
+
+\paragraph{Why the counts are affine.}
+On each monochromatic rectangle of the axes use the quadrant calculation
+of Section~\ref{sec:counts} for the baseline, reflecting for black.
+Each count is quadratic with leading coefficient 21. Changing a bounded
+number of lines of the side-$12k$ reference affects only $O(k)$ cells.
+Subtract $T=21k^2+7rk/2+\fl{7r^2/48}$.
+To price a sum toggle, intersect each column interval with the row interval
+$[c,d)$ pulled back to $[s-d,s-c)$, and with the baseline difference
+tests. Here $\rho<v$ is $j\ge\ce{(s-v)/2}$. At a fixed $\rho$ use
+$[c-\rho,d-\rho)$ and note that $s\le s_0$ is
+$j<\ce{(s_0-\rho)/2}$. Updating a difference after a sum toggle changes
+only the possible crossing
+\[
+ j=(s-1-\rho)/2,\qquad i=j+\rho .
+\]
+
+Use the arithmetic of Section~\ref{sec:counts} with $k_0=57$.
+The axis endpoints have integral slopes. The pencil indices move by
+even numbers, so the halves above have constant rounding errors,
+as does the quadrant endpoint with $l+b=S+g-2-2Y$.
+The program checks the divisibilities and all endpoint orders, including
+membership of each possible crossing. Thus each crossing correction is
+constant. It checks that both baseline excesses are affine with
+opposite slopes, and the two eligible counts on each free line have
+the same slope, namely 1 for sums, 2 for outer differences and 3 for
+middle differences.
+
+\paragraph{Forcing the slope to vanish.}
+Use the linear functional $F=3(w+b')-Jg$. In addition to maximizing
+$F$, the search gives the uniform bound
+\begin{equation}\label{eq:slope}
+ F+\max(w,b')+|J|\le53.
+\end{equation}
+If both colours reach $T$, then $w+b'\ge0$. For $g>0$ we have
+$b'\ge gk$, so the left side of~\eqref{eq:slope} is at least
+$(k-J)g+|J|\ge k$. For $g<0$ use $w\ge -gk$ to get the same conclusion.
+But $n\ge694$ gives $k\ge57$. Hence both colours reach $T$ exactly when
+\begin{equation}\label{eq:win}
+ g=0,\qquad w,b'\ge0.
+\end{equation}
+
+\paragraph{Exhaustion.}
+Even sums meet only odd differences, and conversely.
+In each of these two classes enumerate the subsets of at most seven sums
+in Gray order. Update the difference triples at the crossings. For fixed
+sums all difference choices are independent, so the maximum of $F$ is
+the sum contribution plus the positive parts of the difference toggle
+values. Take the maximum over the sum choices in each class. For
+\eqref{eq:slope} do the same for $F+w$ and $F+b'$. Take the larger of
+the two bounds separately on the baseline and on each class and add $|J|$.
+
+By~\eqref{eq:win} we need $F\ge0$. If $F_0$ is the baseline value
+and $F_1$ the other class maximum, revisit this class with threshold
+$-F_0-F_1$. For a difference of value $v$, retaining its
+baseline bit costs $v_+$ of the slack and toggling it costs $(-v)_+$.
+Branch on every affordable choice, including both at a tie. The largest
+surviving class list has 52 records. Join lists by opposite slopes, allowing
+for the baseline, then test~\eqref{eq:win}. There are $1\,751$ candidate
+axis pairs and $290$ winning rules across the six residues.
+Each rule gives two templates in the archive, one for each parity
+of $k$. Their offsets and bit masks coincide. This gives $580$ records
+in all, with the counts of Table~\ref{tab:counts} for either parity.
+The only excesses are $(0,0)$, $(1,0)$ and $(0,1)$.
+
+\subsection{The shorter boards}\label{sec:short}
+Each winning rule has a meaning at every $n=12k+r$ with $k\ge1$.
+First decode the masks on the long progression. Then substitute $k$
+in the affine endpoints and the positions of the actual toggles. The
+search windows may overlap for small $k$, so indexing a mask in
+new windows would be ambiguous. Retain a rule just when $100E\le n$.
+The contribution of a switch displaced by $z_i$, with interchange
+indicator $m_i$, is
+\[
+ |z_i|+2m_i(1-|z_i|)_+ .
+\]
+
+We check this description directly for every even $12\le n<694$.
+The independent search in \texttt{catalogue/literal.cpp} starts from
+all displacements with $\|z\|_1\le\fl{n/100}$ on the allowed lattice.
+Try each possible interchange or none and apply the tests on $E$
+and~\eqref{eq:filter}. Start with all pencil bits free.
+
+For a free bit let $a_+$ be the number of white axis candidates on its
+line for which the other pencil can still be white, and $b_+$ the
+number for which it is fixed white. Define $a_-,b_-$ similarly.
+If $pb_+-qa_->\Delta$, a black choice is impossible. Whitening
+would take a score of at least $T$ above $V(p)$. If $a_-=0$, one may
+choose white without losing any agreement. Apply these rules and their
+colour reversals until none applies, updating the counts at every
+crossing. In the first test the verifier uses weights $Z-2J,Z+2J$,
+multiplying both sides by $1680Z$ to clear denominators.
+
+In each parity there remain at most nine sums and 21 differences.
+Enumerate the sum choices. Each difference then contributes independently,
+so adding the larger of its two scores gives an exact maximum. As in
+the long search, use the opposite parity maximum to discard branches
+that cannot reach $T$, keeping ties. Combine the two lists and retain
+only counts with $\min(W_+,W_-)\ge T$.
+
+Finally reset the sums outside $|s-n|\le4$ and the differences farther
+than four from $\{0,\pm n/3\}$ to the reference. The verifier checks
+cell by cell that this last step leaves the agreement sets unchanged.
+The $12\,396$ records obtained, including all counts and all normalized
+labels, agree exactly with the translated rules after the test on $E$.
+The comparison is made by \texttt{catalogue/summary.py}.
+
+\subsection{From templates to placements}\label{sec:injective}
+Let $n\ge12$.
+Fill each template in the neighbourhood and, if one colour has a surplus,
+delete any one queen of that colour. Conversely the normalization preserved every
+queen, so this constructs every placement in question.
+
+We show that the placement determines the choices. After a possible
+deletion we need an occupant on every axis line, both central diagonals
+and every pencil line where two normalized templates can differ.
+Below side 694 the direct search checks this by counting occupants
+before deletion and subtracting one on lines of the surplus colour.
+
+For $n\ge694$ all changes are within four of the corresponding
+reference switches, as checked on the constant offsets of the catalogue.
+On the continuous reference take the eligible length on an axis line
+of its reference colour, ignoring that line's own test. At any axis or
+pencil switch test both colours. The minimum length is $n/12$. The 104
+endpoint checks in \texttt{catalogue/guards.py} suffice. On an axis the
+other boundaries have slopes $0,\pm1$ and intercepts in twelfths of $n$.
+Lengths are therefore affine between consecutive multiples of $n/24$.
+At these endpoints and at the four pencil switches a mesh of $n/96$
+includes every crossing.
+
+For an unchanged axis line use its centre. For a changed axis line or
+variable pencil use the nearest switch with the required colour,
+including both central diagonals. This moves the fixed argument by
+at most four. Round the free coordinate to a cell centre, moving it by
+at most half a unit. At each competing cut only the eligible side can
+lose points. Thus on an axis line we lose at most five per cut of the
+other axis and nine per pencil cut, at most $3\cdot5+4\cdot9=51$.
+On a pencil line take the column as free coordinate. Allow five per
+column cut, nine for the row cut, and five at each board edge in
+the row coordinate. The other pencil argument moves by at most five
+and has speed two, so allow $(5+4)/2<5$ per cut there. This costs at
+most $3\cdot5+9+2\cdot5+3\cdot5=49$. Each rounded centre receives
+length at most one. Thus at least $n/12-51>1$ cells remain.
+
+After a deletion every axis line and every variable pencil bit is still determined.
+The eight reference axis pairs have pairwise distance at least $n$, so
+the orientation is unique. Counting the white labels in each window
+recovers the packed endpoints and hence the edits. The distinguished
+pencil bits then recover the normalized template, and finally the
+deleted cell is determined. With $a_0$ balanced and $b_0$ white-surplus
+templates per orientation the count is
+\[
+ 8\big(a_0+2b_0(T+1)\big).
+\]
+For a formula at all sizes, let $A_r(X),B_r(X)$ count the balanced and
+white-surplus rules by $E$, with weight $X^E$. The half turn with colour
+exchange pairs the two kinds of surplus. Sum the coefficients through
+degree $\fl{n/100}$ to obtain $a_0,b_0$. The last column gives the first
+side in the residue for which every rule qualifies.
+\begin{center}
+\small
+\begin{tabular}{@{}rlll@{}}
+\toprule
+$r$ & $A_r(X)$ & $B_r(X)$ & First side\\\midrule
+0 & $4$ & $0$ & 12\\
+2 & $40X+28X^2+10X^3+2X^4$ & $4X^2+2X^3+2X^5$ & 506\\
+4 & $16+4X+4X^2+4X^3+2X^4+2X^5$ & $0$ & 508\\
+6 & $10X+6X^2+4X^3$ & $0$ & 306\\
+8 & $16+6X+8X^2+4X^3$ & $X^5$ & 500\\
+10 & $40X+32X^2+10X^3+4X^4+6X^5+2X^7$ & $2X^2+2X^3$ & 706\\
+\bottomrule
+\end{tabular}
+\end{center}
+Thus $E\le7$. Only two balanced rules in residue 10 require seven,
+with displacements $\pm(-1,3/2,3,3/2)$. The last side missing any
+rule is 694, with $8\cdot2=16$ placements missing and $4\,496\,032$
+remaining. Exactly four rules with an interchange occur in residue 2,
+two at $H$ and two at $B$, all balanced.
+
+In fact $8a_0$ placements are saturated, meaning that no queen can
+be added. Each other placement has a unique extension by one queen.
+Indeed one can normalize a completion consistent with an entire
+extension. On deleting the added queen we recover the unique template
+and the deleted square. This also gives the stated gap whenever
+every optimum enters the neighbourhood.
+
+The counts divide by eight up to board symmetries, or by sixteen
+if colours may also be exchanged. Indeed the eight symmetries act
+freely on the orientations. Only the half turn combined with colour
+exchange could give a further stabilizer, since it preserves the
+reference axes. It would exchange the colours on each central
+diagonal, impossible since each has an occupant.
+
+For $n=2,6,10$ the neighbourhood is empty. For $n=4,8$ the reference
+axes are forced. Choose $T$ white candidates, then $T$ black candidates
+off their diagonals. The direct count in \texttt{templates.py} gives
+9 and 52 placements in one orientation and 72 and 416 distinct placements
+respectively under the eight symmetries. This completes the proof of
+Theorem~\ref{thm:local}.
+
+\section{Entry and stability of the occupied sets}\label{sec:global}
+\subsection{What a border contributes}\label{sec:geometry}
+Compare side $n=12k\pm2d$ with the concentric square of side $N=12k$,
+where $1\le d\le k/2$. We will use these counts again in
+Section~\ref{sec:border}. Number lines from zero on the comparison
+square, so the larger square in the plus case starts at $-d$.
+For the two tables and Sections~\ref{sec:orient}--\ref{sec:border}
+put the quartered axis first. Choose white on
+\begin{equation}\label{eq:quarter}
+\begin{aligned}
+ &i<3k\ \text{or}\ 6k\le i<9k &&\text{on rows},\\
+ &j<6k &&\text{on columns},\\
+ &i+j<N &&\text{on sums},\\
+ &-4k\le i-j<0\ \text{or}\ i-j\ge4k &&\text{on differences}.
+\end{aligned}
+\end{equation}
+Thus the sum and difference here are $s-1,-\rho$ in the coordinates of
+Section~\ref{sec:clip}. Extend the tests to the larger square.
+
+\paragraph{Padding the smaller square.}
+Use the full added rows and the remaining parts of the added columns.
+Direct substitution in~\eqref{eq:quarter} gives the following intervals
+of reference agreement. The last two columns enclose all their sums
+and differences.
+\[
+\begin{array}{@{}llll@{}}
+\toprule
+ \text{Line}&\text{Other coordinate}&\text{Sums}&\text{Differences}\\
+\midrule
+ 0\le i<d &[i+1,i+4k+1)&[0,6k)&[-4k,0)\\
+ N-d\le i<N &[i-4k+1,i+1)&[18k,24k)&[0,4k)\\
+ 0\le j<d &[6k,9k)&[6k,10k)&[4k,9k)\\
+ N-d\le j<N &[3k,6k)&[14k,18k)&[-9k,-4k)\\
+\bottomrule
+\end{array}
+\]
+This gives $7kd$ agreements of each colour.
+
+\paragraph{Cropping the larger square.}
+For $1\le l\le d$ restrict the other coordinate to $[0,N)$.
+The last column now encloses the differences on cells whose reference
+axes agree but which fail the reference pencil tests.
+\[
+\begin{array}{@{}llll@{}}
+\toprule
+ \text{Line}&\text{Other coordinate giving agreement}
+                 &\text{Count}&\text{Extra differences}\\
+\midrule
+ i=-l &[0,4k+1-l)&4k+1-l&[-7k,-4k)\\
+ i=N-1+l &[8k+l,N)&4k-l&[4k,7k)\\
+ j=-l &[6k,9k)&3k&[1,4k)\\
+ j=N-1+l &[3k,6k)&3k&(-4k,0)\\
+\bottomrule
+\end{array}
+\]
+The total is $14kd-d^2$, since $\sum_{l=1}^d(2l-1)=d^2$.
+The corners supply exactly the missing $d^2$ in the reference.
+For $1\le l,m'\le d$ the cell $(-l,-m')$ agrees if $l>m'$, and
+$(N-1+l,N-1+m')$ if $l\ge m'$. The other two corners have opposite
+axis colours. Thus \emph{either} reference border has exactly $14kd$
+agreements. Away from the corners each
+colour has at most $7kd$. The total change matches the linear term
+in $2\gamma n^2=42k^2\pm14kd+7d^2/6$.
+
+\subsection{Two applications of stability on a multiple of twelve}
+We use three finite inputs from Paper~I. The first is
+$a(12k)=b(12k)=21k^2$ for every positive $k$~\cite[Theorem~1.1]{Density}.
+The other two concern \emph{arbitrary fixed axes} on the square of
+side $N=12k$. Write $U$ for their value in counts as in
+Section~\ref{sec:counts}, $j'$ for their total imbalance as in
+Theorem~\ref{thm:restrictions}, and $E_*$ for the least axis
+disagreement over all orientations.
+\begin{enumerate}[leftmargin=1.7em,label=\textup{(\roman*)}]
+\item We have $U\le21k^2+275/640$. If $U>21k^2-N^2/3\,000\,000$,
+then each colour has at least $11k/2$ lines on each
+axis~\cite[Proposition~4.1]{Density}. Use the global loss inequality
+with $s=U/N^2$ for the first assertion. For the second, a smaller
+count would give $r\ge8$ in the notation of Paper~I.
+\item Take any $s\le\min(21k^2,U)$. With nonnegative roots put
+\[
+ k^2t_0^2=640(21k^2-s)+275,\qquad k^2t^2=k^2t_0^2-135 .
+\]
+Then by~\cite[Proposition~5.2]{Density},
+\begin{equation}\label{eq:entry}
+ t_0^2<1/100\,000\quad\Longrightarrow\quad
+ (j'/k)^2\le8t^2,\qquad E_*\le83kt+32 .
+\end{equation}
+Use $s/N^2$, $\tau=1/k$, $M=8j'/k$ and $X=E_*/N$.
+\end{enumerate}
+The estimates allow either parity of $k$. Crucially, $s$ may
+come from a weighted comparison at the minimizing price.
+
+\begin{lemma}[Entry]\label{lem:entry}
+In the ranges of Table~\ref{tab:counts} suppose
+$m\ge\gamma n^2-H^2$ for the smaller army, where $H=n/545\,000$.
+In every completion some orientation satisfies $E\le n/100$.
+\end{lemma}
+\begin{proof}
+For $n=12k$ we have $k\ge6000$. If $H<1$, integrality gives $m\ge21k^2$.
+Take $s=21k^2$ in~\eqref{eq:entry}. Then
+$t_0^2=275/k^2<1/100\,000$ and $kt=\sqrt{140}$.
+The two directed counts of Section~\ref{sec:local} differ by at most $j'$.
+Thus each is at most
+\[
+ (E_*+j')/2\le\big((83+\sqrt8)\sqrt{140}+32\big)/2<525\le n/137 .
+\]
+The directed bound and the residue-zero census give $E=0$. If $H\ge1$, take
+$s=21k^2-H^2$. Then $k\ge45\,000H$, so $t_0^2\le915/45\,000^2$
+and $E_*\le83kt_0+32\le n/100$.
+
+For the other residues write $n=N\pm2d$. The thresholds are
+equivalently
+\[
+\begin{array}{lll}
+ + &d=1,2,3,& k\ge550\,000\,000d,\\
+ - &d=1,2,& k\ge750\,000\,000d .
+\end{array}
+\]
+Keep the given labels on the concentric square of side $N$, extending
+arbitrarily if necessary. To pass back to side $n$, the two middle
+switches stay fixed and the other two move by $d/2$ each. Allowing
+for $4d$ extra lines in the plus case, the total or either directed
+count increases by at most $5d$.
+
+\paragraph{First comparison.}
+Each colour retains at least $21k^2-42dk-H^2$ queens, even on
+subtracting all $n^2-N^2$ cells in the plus case. This exceeds
+$21k^2-N^2/3\,000\,000$ even for $H=n/2000$, since $166H\le k$.
+Consequently~(i) applies. We claim
+\[
+ U\ge21k^2-cdk-H^2,\qquad c=8.28\ \text{for }+,\quad c=7\ \text{for }- .
+\]
+For the minus sign $U\ge m$ suffices. For the plus sign assume
+$U<21k^2$. At a minimizing price, write $w$ for the weight of either
+colour, $a,c'$ for its retained row and column counts. Giving it both
+pencils shows $wac'\le U$. A removed row of that colour therefore
+costs at most $wc'\le21k^2/a\le42k/11$ across the retained columns,
+and similarly for a removed column. The retained pencils now witness
+\[
+ U\ge m-4d(42k/11)-4d^2\ge21k^2-8.28dk-H^2.
+\]
+Use $s=21k^2-cdk-H^2$ in~\eqref{eq:entry}. Since $H\le k/45\,000$,
+we have $t_0^2<1/100\,000$. Choose the resulting orientation. Each
+directed count on side $N$ is at most $\theta N$ and $j'\le\eta N$,
+with the bounds below. Indeed $j'\le\sqrt8\,kt_0$ and each directed
+count is at most $\big((83+\sqrt8)kt_0+32\big)/2$.
+\[
+\begin{array}{c|cccc}
+ &t_0\text{ at most}&\theta&\eta&\beta\\\midrule
+ +&.003155&.0113&.00075&.092\\
+ -&.00251&.009&.0006&.04
+\end{array}
+\]
+
+\paragraph{A budget for diagonal errors.}
+We explain the last column. On side $N$ use the unweighted total
+of the agreements. Each colour starts with at least
+$(\gamma-10^{-7}/2)N^2$, since $84dk+2H^2\le10^{-7}N^2$.
+Fix the extreme sums $s\le N/4,\ s\ge7N/4$ as in Section~\ref{sec:clip}.
+The cost per colour is at most $\theta^2N^2/4$. Each lost agreement
+of that colour requires an addition of the colour on both axes,
+and the two counts sum to at most $\theta N$.
+
+Apply both prefix clips with bonus $\xi=2N/135$. At zero tilt the
+increase in a pencil gain is at most the number of additions, and
+the reverse bound uses removals. Thus each bit changed by the clips
+gains at least $\xi-\theta N$ on average. Let $B_s,B_d$ count these
+changes on sums and differences, excluding the extreme sums. Put
+$b=(B_s+B_d)/N$, $\epsilon=10^{-7}+\theta^2/2$.
+Write $x\ge y$ for the resulting two agreement counts divided by $N^2$.
+Then
+\[
+ x+y\ge 2\gamma-\epsilon+(2/135-\theta)b,\qquad
+ y\ge \gamma-\epsilon/2-(1/4+\theta)b .
+\]
+Indeed a pencil line has at most $N/4$ candidates of either colour
+on the reference axes and gains at most $\theta N$ by axis changes.
+
+To bound the total from above, balance each axis by recolouring the
+least occupied lines of its majority colour, counting all agreements
+as occupied. Their average is at most $2xN$ since that colour has at
+least $N/2$ lines. Choose both sets before recolouring, so every lost
+agreement is charged. Lemma~\ref{lem:orientation} on the balanced axes
+now gives $x+y\le2\gamma+2\eta x$. Eliminating $x,y$ yields
+\begin{equation}\label{eq:budget}
+ b\le\frac{2\gamma\eta+(1-\eta)\epsilon}
+ {(1-2\eta)(2/135-\theta)-2\eta(1/4+\theta)}
+ \le\beta .
+\end{equation}
+These changes are only for the estimate. The border count uses the
+original labels.
+
+\paragraph{Second comparison.}
+Use the tables of Section~\ref{sec:geometry}.
+By~\eqref{eq:prefix}, on a specified side
+of a reference switch the clipped pencils allow errors within
+\[
+\begin{array}{c|cccc}
+ \text{switch}& s=N&\rho=0&\rho=\pm4k&|\rho|=9k\\\hline
+ \text{width}&4\xi+1&6\xi+2&2\xi+2/3&\xi
+\end{array}
+\]
+where the last width only concerns the inside of $|\rho|\le9k$.
+We count integer arguments with an extra unit per interval.
+For the original labels add the exceptions in~\eqref{eq:budget} and
+allow all extreme sums. For a fixed strip each line of another family meets it at most $d$
+times. The two strips of a given colour use disjoint diagonal ranges.
+We budget wrongly coloured removed lines separately.
+
+\emph{Cropping.} Start with the reference cost of at most $7dk$
+per colour outside the corners. On removed lines of the correct
+colour, added agreements cost at most
+\[
+ d\big(\theta N+10\xi+B_d+10\big)
+\]
+per colour. Indeed an addition needs a change of the opposite axis
+towards that colour, or an error on an extra difference in the second
+table of Section~\ref{sec:geometry}. For white these differences belong
+to $[-7k,-4k)$ and $[1,4k)$. They meet one side each of the two outer
+switches and one side of the middle switch, giving $2+2+6=10$ times
+$\xi$. The black ranges give the same bound.
+
+A removed line of the wrong colour forfeits at least $3k$ reference
+agreements. Write $w$ for its new weight. Both retained counts of
+that colour are at least $6k-j'\ge5.99k$, so $w\le3/5$ by $wac'\le U$
+when $U<21k^2$. Against unchanged opposite lines, a new agreement needs
+a sum error. The sums $s$ lie in $[3k-d,21k+d]$ on the side of $N$
+corresponding to the old colour. Indeed an opposite column lies in
+one half and an opposite row in the second and fourth or first and
+third quarters. At most $d+1$ of the sums can be extreme. The new weight
+on this line is therefore at most
+\[
+ w(\theta N+4\xi+B_s+4d)\le (1-w)3k .
+\]
+Thus a wrong colour cannot increase the estimate. Weight the two
+correct-colour bounds
+by their prices, which sum to one, and allow all $4d^2$ corners.
+The excess over $7dk$ is at most
+\[
+ d(\theta N+10\xi+\beta N+100d)\le3.1dk .
+\]
+
+\emph{Padding.} Give the added lines the reference colours in the
+chosen orientation. Retain all old pencil labels. Each colour has
+$7dk$ reference agreements on the border. The sums on these agreements
+are far from $N$ by the first table of Section~\ref{sec:geometry}. On
+the quartered axis charge all extreme sums, at most $N/4$ choices
+per colour. This already covers the middle difference band. Indeed
+there $\min(s,2N-s)\le2d+6\xi+2<N/4$ on those strips. The other
+strips use differences of magnitude at least $4k$. The remaining
+possible difference errors meet one side of each outer switch and
+one end at distance $9k$, giving $5\xi$ in total. Thus at most
+\[
+ d(\theta N+N/4+5\xi+\beta N+100d)\le4.48dk
+\]
+agreements per colour are lost. In both estimates $100d$ inside
+the parentheses more than covers the displayed rounding and corner costs.
+
+It follows that the axes on side $N$, with the new extension if needed,
+satisfy $U\ge21k^2-c'dk-H^2$ with $c'=3.1$ or $4.48$ respectively.
+Indeed in cropping we lose at most $(7+3.1)dk$ in weight, and in
+padding we gain at least $(7-4.48)dk$ per colour.
+Apply~\eqref{eq:entry} again. Now
+\[
+ t_0^2\le640(c'd/k+1/45\,000^2)+275/k^2,\qquad
+ (83+23/8)t_0\le7/40 .
+\]
+In the resulting orientation each directed count on side $n$ is at most
+$(7k/40+32)/2+5d\le n/137$. Proposition~\ref{prop:price} gives
+$E^2\le750(H^2+3/8)$, hence $E\le n/100$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The construction gives $a(n)\ge T$. Take $H=n/545\,000$ in the entry lemma.
+It applies to every
+placement with $m\ge T$, since either $12\mid n$ or $H\ge1$.
+Theorem~\ref{thm:local} and Section~\ref{sec:injective} now give the
+value, enumeration and gap. For smaller multiples of twelve the value
+and gap follow directly from Paper~I.
+\end{proof}
+
+\subsection{The occupied sets}\label{sec:area}
+Give each queen its unit cell. Compare the resulting three-state colouring
+(white, black or vacant) with the continuous Ainley agreements, using the
+real reference axes and~\eqref{eq:reference}. Let $\mathcal D$ be the
+least area of disagreement over the eight orientations. A change of
+colour counts once. Each ideal colour has area $\gamma n^2$.
+
+\begin{theorem}[Occupied sets]\label{thm:area}
+In the ranges of Table~\ref{tab:counts}, the maximum of $\mathcal D$
+among optimal placements is as follows.
+\[
+\begin{array}{ccccccc}
+ n\bmod12&0&2&4&6&8&10\\\midrule
+ \max\mathcal D &
+ \dfrac{7n}{6}&\dfrac{33n-14}{9}&\dfrac{33n-49}{9}&
+ \dfrac{10n-13}{4}&\dfrac{33n-23}{9}&\dfrac{51n-94}{9}
+\end{array}
+\]
+The same maxima hold for local placements with $T$ queens of each
+colour from the first sides in Section~\ref{sec:injective}.
+For every even $n\ge12$ each such placement has $\mathcal D\le17n/3$
+and a unique closest orientation.
+
+For any placement in the ranges of Table~\ref{tab:counts}, put
+$h_*=\sqrt{\gamma n^2+3/8-m}$ for the smaller army size $m$. Then
+\[
+ \mathcal D\le300\,000\,n h_*,
+ \qquad
+ \mathcal D\le300\,n h_*\quad\text{if }h_*\le n/545\,000 .
+\]
+The second estimate holds already for $n\ge696$, $E\le n/100$ and
+$h_*\le n/4000$.
+\end{theorem}
+
+\begin{proof}
+\emph{Exact disagreement.}
+Work first in the orientation of a template. For a filled template
+let $U_s$ and $U_o$ be the areas where both colourings are occupied
+and the colours are the same or opposite, respectively. Its disagreement is
+\[
+ W_++W_-+2\gamma n^2-2U_s-U_o .
+\]
+A surplus deletion increases this by at most one, with equality on
+deleting a cell wholly inside the ideal region of its own colour.
+For $n\ge694$ take $(i,j)=(\fl{n/4},\fl{n/8})$ for white, its
+half turn for black. These two cells are far from every free cut.
+
+Here is a way to obtain exact areas using just the quadrant sums of
+Section~\ref{sec:counts}. In each unit cell draw a six by six grid and
+both diagonals of each small square. The 144 triangles have equal area.
+Each ideal test is constant in the interior of each triangle, since
+all its cutoffs are multiples of $1/6$. For a triangle centroid with
+offsets $(\alpha,\beta)$ in the row and column, the ideal labels at all
+translates use the tests
+\[
+ \begin{array}{ll}
+ i<n/2, & j+\beta<n/4\ \text{or}\ n/2\le j+\beta<3n/4,\\
+ i+j+\alpha+\beta<n,& i-j+\alpha-\beta\in(-\infty,-n/3)\cup(0,n/3).
+ \end{array}
+\]
+Intersect these four families of integer intervals, or their complements,
+with those of each template colour. Count by inclusion and exclusion on
+each resulting product of intervals. Divide the resulting counts by 144 and add them to $U_s$ or $U_o$.
+
+The same arithmetic applies to the extra cuts, whose slopes in $k$
+are integral on the axes and even on the pencils.
+The calculation in \texttt{catalogue/summary.py} uses $k_0=57$.
+For every template the quadratic coefficient of disagreement vanishes.
+After adding one for each surplus, the slope and the value at 57 are
+bounded by those of the displayed formula, with simultaneous equality
+for two templates per progression.
+
+For every even side from 12 through 742 the direct search also clips
+unit cells against the ideal pentagons. All intersections have coordinates
+in sixths, so the polygon areas are exact. It checks that an interior
+cell exists for any surplus deletion, and that all $13\,656$ filled areas
+agree with the same affine expressions evaluated at the actual $k$.
+Thus for shorter boards one obtains the exact local maximum simply by
+retaining the rules with $100E\le n$ before maximizing.
+
+The discrepancy $d$ in the template orientation is at most $17n/3$.
+In fact $2d<7n^2/24$, checked directly on the shorter boards and
+immediate for $n\ge40$. Any two ideal orientations differ by at least
+$7n^2/24$. On a square of side twelve, the four triangles cut out by
+both diagonals of each unit cell give $576$ equal parts. The seven
+other orientations disagree on $168,180,180,336,336,336,336$ of them
+by the centroid tests in \texttt{summary.py}. The triangle inequality
+now gives uniqueness.
+
+\emph{Near equality.}
+If $h_*\le n/545\,000$ in the ranges of Table~\ref{tab:counts},
+Lemma~\ref{lem:entry} gives $E\le n/100$ in some orientation.
+It remains to treat the local case.
+
+Assume $n\ge696$, $E\le n/100$, $h_*\le n/4000$. By~\eqref{eq:local},
+\eqref{eq:net} and $J^2\le3Q/2$,
+\[
+ E\le28h_*,\qquad |J|\le(29/4)h_* .
+\]
+Separate additions from removals. With the original $d_+,d_-$ of
+Section~\ref{sec:clip} define
+\[
+ \lambda_\pm=\frac{n}{n-2E}d_\pm+\frac n2(\pm\alpha)_+,
+ \qquad \lambda_++\lambda_-\le\frac{n(E+|J|)}{n-2E}\le36h_* .
+\]
+These bound the directed increases of pencil gains, since a white gain
+sees only white additions and positive tilt, and conversely for black.
+Each is at most $n/98$ as in~\eqref{eq:lambda}. Restoring far lines
+only decreases the budgets. Use the prefix comparison in both
+directions with bonuses
+\[
+ \xi_\pm=\lambda_\pm+h_*/4\le n/97 .
+\]
+After paying for the extreme sums out of the row restorations,
+each clipped bit gains at least $h_*/4$ in doubled score on average.
+Start with pencils consistent with the placement. The available gain
+is at most $2h_*^2$ by~\eqref{eq:routed}, so at most $8h_*$ bits change
+in the clips. The initial and final tail normalizations cannot affect an
+original queen where both axes match the reference, by the row colour
+alone.
+
+By~\eqref{eq:prefix} the remaining possible errors lie in four bands.
+The widths in each direction are bounded by $4\xi_\pm+1$ at the sum,
+$6\xi_\pm+2$ at zero and $2\xi_\pm+2/3$ at either outer difference.
+Allow one extra integer per band. The number of original pencil errors
+which can matter on matching axes is therefore at most
+\[
+ 8h_*+14(36h_*+h_*/2)+2+4+8/3+4\le519h_*+13 .
+\]
+To account for sampling the ideal pencils at the centres use $s<n$
+and $\rho<-n/3$ or $0\le\rho<n/3$. At a threshold with fractional
+part $f$, the two flanking lines of centres contribute at most
+$n(f^2+(1-f)^2)/2$ in area, by the two possible corner triangles.
+This includes integral thresholds with either tie rule. Summing over
+the four thresholds costs at most $2n$.
+
+Let $B_0$ be the area of actual occupied points missing in their own
+reference colour. An axis error costs at most $n/2+E$ per unit, by the
+other axis's colour count. For a fixed changed pencil bit we now count
+only candidates of its \emph{actual} colour. The half of the rows of
+that colour pulls back to an interval of length at most $n/2$ in the
+columns, containing at most $n/4$ of that colour. Integer pencil lines
+match complete unit intervals, so this also bounds the area on matching
+axes. Including the sampling cost gives
+\[
+ B_0\le n\left(\frac{51}{100}E+\frac{519h_*+13}{4}+2\right).
+\]
+By total mass the reverse discrepancy is at most $B_0+2h_*^2$.
+Consequently $\mathcal D\le n(289h_*+11)$. When $m<T$ we have $h_*>1$.
+When $m=T$ use $17n/3$ and $h_*\ge1/2$. This proves the smaller constant.
+
+\emph{Larger deficits.}
+For $n/545\,000<h_*\le n/2000$ repeat the initial comparison of
+Lemma~\ref{lem:entry}, allowing $d=0$ when $n=N$. Each colour retains
+at least $21k^2-f$ queens with $f=42dk+h_*^2$. By~(i) each has at
+least $11k/2$ lines on each axis. Each weight $w$ at the minimizing price
+satisfies $w(11k/2)^2\le U\le21k^2+1$ by giving that colour both
+pencils. Thus both weights are at least $1/4$. If $C$ is the total
+retained, $C/4+(21k^2-f)/2\le U$. The original occupied area is at most
+\[
+ P\le42k^2+2f+4+48kd+4d^2\le .292n^2 .
+\]
+
+Average over the eight ideal orientations. Of the 576 triangles used
+above, 112 are always vacant. Each of the others sees both colours
+since a half turn exchanges them. On an occupied point outside the
+always vacant area, the average contribution to $2U_s+U_o$ is thus
+at least $3/8$. It follows that
+\[
+ \mathcal D\le P+7n^2/24-\tfrac38(P-7n^2/36)\le .548n^2.
+\]
+For $h_*>n/2000$ use $n^2$. Both estimates give
+$\mathcal D\le300\,000\,nh_*$.
+\end{proof}
+
+\section{Half rows and arbitrary columns}\label{sec:half}
+The next argument allows the free axis to alternate at every line. Let the first
+$h=n/2$ rows be white, the rest black. Write $c$ for the number of
+white columns, $j=|c-h|$ and $p_C=1-c/n$.
+
+\begin{theorem}[Prescribed price]\label{thm:half}
+For any column set $C$ and any pencils,
+\begin{equation}\label{eq:half}
+ 2\big(p_CW_++(1-p_C)W_-\big)\le R(n)-j^2/144 .
+\end{equation}
+Consequently $\max_C U=\max_C V(p_C)=R(n)/2$ in count units. Every
+maximizing column set for either problem is balanced.
+\end{theorem}
+The consequences follow from the two completions of
+Section~\ref{sec:counts}. Since $R(n)\le2T+1$, this proves
+Theorem~\ref{thm:restrictions}(i). We prove~\eqref{eq:half} next.
+By exchanging colours and reflecting rows, take $c=h-j$.
+The elementary area bound on the left is $2(h^2-j^2)$.
+
+\subsection{Sampling after trimming}
+Write $n=12k-2d$ with $-2\le d\le3$ integral. First consider
+$k\ge1$, $k\ge2a$ where $a=|d|$. Take $m'=12$ slots if $d\ge0$ and
+$m'=14$ otherwise. Translate both coordinates of the board to
+$[b,m'k-b)$, where $b=(m'k-n)/2$. Choose independent uniform residues
+$x,y$ in $\{0,\ldots,k-1\}$ and keep the active columns $ik+x$ and rows
+$r k+y$ in this interval. The white rows have $r<m'/2$. A column
+observation has a white mask $R$ with inactive bits zero,
+$I=|R|$ and $\EE I=c/k=6-(d+j)/k$.
+
+Let $X=x+U$, $Y=y+V$ for independent uniform $U,V\in(0,1)$. Put
+$H=\ind_{X+Y>k}$, $J=\ind_{X<Y}$. In this section the signed pencil
+uses column minus row. Concatenate two words indexed by $0\le s<2m'$,
+reading the colours on lines
+\[
+ sk+x+y-Hk,\qquad (s-m')k+x-y+Jk.
+\]
+Assign fixed labels to any unused lines. In the concatenated word $Z$,
+cell $(i,r)$ reads bits $i+r+H$ and $3m'+i-r-J$. Both are the physical
+lines through that cell. The tile counts $w_+,w_-$ therefore have
+expectations $W_+/k^2,W_-/k^2$.
+
+Each word separately is independent of either integer residue, hence of
+the associated band and mask. Indeed at fixed jitters, if $u=\ind_{U+V>1}$ and $v=\ind_{U<V}$, its base index is
+\[
+ ((x+y+u)\bmod k)-u,\qquad ((x-y-v)\bmod k)+v
+\]
+respectively. Varying either residue permutes a fixed set of $k$ indices.
+We shall also condition on the carries, in which case this independence
+need no longer hold.
+
+\paragraph{Bands and reflections.}
+Partition $[0,k)$ into symmetric bands with integer boundaries, indexed
+$0,\ldots,s_0$ from the left. Let $\xi,\zeta$ be the band indices of
+$X,Y$ and $P=(\xi,\zeta,H,J)$. Left and right strips of width $a$
+determine the active slots. For 12 slots omit slot 0 on the left and
+11 on the right. For 14 slots retain 1 through 12 everywhere and add
+13 on the left and 0 on the right. Put
+$g=R_{\rm first\ active}-R_{\rm last\ active}$ and reflect columns to
+ensure $\EE g\ge0$. The tables use a range $[\ell,u]$ containing
+$\EE g$, either $[0,1]$ or one of its two parts split at $3/4$.
+
+Exchanging $X,Y$ preserves the
+sum word and sends $P$ to $(\zeta,\xi,H,1-J)$. Replacing them by
+$k-Y,k-X$ preserves the signed word and sends $P$ to
+$(s_0-\zeta,s_0-\xi,1-H,J)$. Both transformations preserve measure.
+Write $\sigma_i$ for the involution appropriate to bit $i$.
+
+\subsection{The common verification rule}\label{sec:halfproof}
+Each panel is a point, interval or triangle of parameter values. Let
+$\lambda_v$ be the barycentric weights of the actual point. Both the
+band probabilities $p_b$ and the population deficit $f=(d+j)/k$ are
+affine, with vertex values $p_{b,v}$ and $f_v$. Set
+$F_v=I-6+f_v$ and $T_i=2(Z_i-z_i^0)$, centring at
+\[
+ z_i^0=\begin{cases}
+ \ind_{i<m'}& i<2m',\\
+ \ind_{\{3m'-4\le i<3m'\}\,\cup\,\{i\ge3m'+4\}}&i\ge2m'.
+ \end{cases}
+\]
+At each vertex add a linear combination of the following tests to the
+tile reward. The last two rows have nonnegative coefficients.
+\[
+\begin{array}{ll}
+\toprule
+\text{Price key}&\text{Test}\\ \midrule
+\texttt{mean},\ \texttt{f}&F_v,\quad F_vT_i\\
+\texttt{x},\ \texttt{y}&(\ind_{\xi=b}-p_{b,v})T_i,\quad
+                         (\ind_{\zeta=b}-p_{b,v})T_i\\
+\texttt{swap}&(\ind_{P=P_0}-\ind_{P=\sigma_iP_0})T_i\\
+\texttt{lo},\ \texttt{hi}&g-\ell,\quad u-g\\
+\texttt{plus},\ \texttt{minus}&(g-\ell)\ind_{Z_i=c'},\quad
+                    (u-g)\ind_{Z_i=c'}\quad(c'=0,1)\\
+\bottomrule
+\end{array}
+\]
+Interpolate the entire adjusted rewards. Swap terms cancel by the
+involutions and the last two rows have nonnegative expectations by
+separate independence. For each bit let $A_v$ be its \texttt{f} price
+and $B_{b,v}$ the sum of its two band prices. Require
+\begin{equation}\label{eq:drift}
+ (f_v-f_r)(A_v-A_r)
+   =\sum_b(p_{b,v}-p_{b,r})(B_{b,v}-B_{b,r})
+\end{equation}
+for every pair of vertices. After taking expectations, the difference
+of the sides times $\EE T_i$ is exactly the coefficient of
+$\lambda_v\lambda_r$ for $v\ne r$ in these terms. The diagonal
+coefficients vanish. If $M_v$ denotes the scalar mean price, the only
+remaining correction to the target is
+\begin{equation}\label{eq:phi}
+ \Phi=\sum_{v,r}\lambda_v\lambda_r M_v(f_v-f_r).
+\end{equation}
+The balanced panels have $M_v$ constant and thus $\Phi=0$.
+
+\paragraph{Order of maximization.}
+For a given band, column mask, carry pair, row band and vertex, maximize
+the adjusted reward over $Z$ by~\eqref{eq:cut}. The cell rewards below
+are nonnegative, and the other terms are affine in $Z$. The key is to
+integrate over $Y$ \emph{before} maximizing over $R$. Otherwise the
+column mask could depend on the opposite offset.
+
+For the relative position $z$ of $X$ in its band, $H$ is determined by
+$\xi+\zeta>s_0$ unless $\xi+\zeta=s_0$, when $H=1$ has share $z$.
+Likewise $J$ is determined by $\xi<\zeta$ unless $\xi=\zeta$, when
+$J=1$ has share $1-z$. If both are undecided, the shares of $00,11$
+are each $\min(z,1-z)$ and those of $01,10$ are $(1-2z)_+,(2z-1)_+$.
+For a unit band the mask is fixed, so one may average first, giving
+halves for one undecided carry and quarters for two.
+
+Multiply the vertex rewards by the row-band probabilities and sum with
+the conditional shares. This gives a homogeneous quadratic in the
+$\lambda_v$. Combine both orders of a mixed monomial before maximizing
+its coefficient over the allowed masks. All monomials are nonnegative.
+The conditional shares are piecewise affine, so interpolating the maxima
+at $z=0,1/2,1$ bounds the maximum between them even if the masks vary.
+Integrating gives weights $1/4,1/2,1/4$. Multiply by the column-band
+probabilities and sum. The result is a homogeneous cubic upper bound.
+A zero-width band contributes zero.
+
+\subsection{Balanced columns}\label{sec:balanced-half}
+First let $d\ne0$, $j=0$. Put $L=2a$, $\theta=L/k$. Use a unit
+band for each of the first and last $a$ residues and a central remainder.
+The outer probabilities are $\theta/L$ each. The two controls are
+$\theta=0,1$, with $f=d\theta/L$. Use both ranges for $\EE g$. For
+$d=3$ in the high range also fix the two actual bits
+$R_3(x=1),R_8(x=k-2)$ in four branches. This constrains only the two
+corresponding unit bands.
+
+The vertex reward is $(1+\beta_v)w_++(1-\beta_v)w_-$, with
+$|\beta_v|\le1$. The tilt is zero in the four branches with fixed bits.
+Otherwise a half turn and colour exchange preserves the axes convention,
+the balance and $\EE g$, and therefore uses the same table.
+The two tilted totals average to the untilted total. It suffices to give
+each tilted total a strict upper bound of $R(n)+1$.
+
+Write $E_d=2(\fl{7d^2/12}+1)$, so $R(n)+1=42k^2-14dk+E_d$.
+For all thirteen tables, the coefficient of $(1-\theta)^{3-i}\theta^i$
+is bounded above by
+\[
+ 42\binom3i-\frac{14d}{L}\binom2{i-1}
+          +\frac{E_d}{L^2}\binom1{i-2},
+\]
+strictly for $i=2,3$, with out-of-range binomial coefficients zero.
+This is the target divided by $k^2$. Since $\theta>0$ the comparison
+is strict. Integrality yields $W_++W_-\le R(n)$. At $d=0$ take the
+constant coefficient of the $d=1$ tables. Only the central band is
+present, and its mean population is six, giving $42k^2$ directly.
+
+\subsection{Unbalanced columns}
+Take $j>0$, and put $\sigma=1$ for $d\ge0$, $-1$ otherwise. Use
+$\alpha=a/k$, $t=j/k$, $L=1-\sigma\alpha/6$, so
+$f=\sigma\alpha+t$ and $h=6kL$. For $t\ge9/2$ the area bound suffices
+by $h\le13k/2$ and $R(n)\ge7h^2/6-1/2$. Otherwise multiply the desired
+inequality by $L/k^2$. It suffices to bound the expected reward
+\begin{equation}\label{eq:unbal}
+ (L+t/6)w_++(L-t/6)w_-
+\end{equation}
+by $L(42-14\sigma\alpha+P_d\alpha^2-t^2/144)$, where
+$P_0=P_{\pm1}=1$, $P_{\pm2}=5/4$, $P_3=11/9$.
+Use the following domains.
+\begin{enumerate}[leftmargin=2em]
+\item For $j\ge a$ lower $P_d$ to 1. For either sign the polygon
+$0\le\alpha\le1/2$, $\alpha\le t\le9/2$ is covered by eight triangles.
+The check in \texttt{half/domains.py} and \texttt{half/checks.py}
+verifies containment, pairwise separation of interiors and total area
+$17/8$ for each sign. The triangles are closed, so this also covers the
+boundary. The first triangle has vertices $(0,0),(1/4,1/4),(0,1/2)$.
+\item For $(d,j)=(2,1),(-2,1),(3,2)$ take the segment from the origin
+to $(a/K,j/K)$ with $K=2(a+j)$. This leaves only sides
+$44,52,56,64$ at $j=1$ and $66,78,90,102$ at $j=2$.
+For $(d,j)=(3,1)$ take the segment ending at $(1/2,1/6)$.
+\end{enumerate}
+The first triangle and the first three segments use left band widths
+$\alpha,t$ in units of $k$, followed by the central remainder and the
+reflected widths. Where $j=1$ on these segments the $t$ bands are units.
+Other triangles use the single left width $\alpha$. The final segment
+uses three unit bands on each side. Split the range of $\EE g$ at $3/4$
+on the first triangle and the segments. In the high range of the final
+segment fix the same two bits as for balanced columns, and when both
+are one fix $R_3(x=2)$ too. All five branches are checked.
+
+For each sorted triple of vertices, the checker bounds the corresponding
+cubic coefficient by the sum over its distinct orders $(v,r,s)$ of
+\[
+ L_v\left(42-7\sigma(\alpha_r+\alpha_s)+P\alpha_r\alpha_s-
+                     t_rt_s/144\right)+M_v(f_v-f_r),
+\]
+with $P$ chosen as above. This is the target plus~\eqref{eq:phi},
+homogenized using $\sum_v\lambda_v=1$.
+
+\paragraph{Remaining sizes and verification.}
+Through side 14 enumerate all column masks directly. The other even
+sides with $k<2a$ are $16,18,20,28,30,32,40,42,54$. Together with
+the eight exceptions above, after the area test these give 94 pairs
+with $j>0$. Take $k=\ce{n/12}$ except at 52 and 64 where $k=\fl{n/12}$,
+recalculate $d=6k-h$, and take one control with every residue a unit
+band. Read active slots from the translated interval. For $j>0$ use
+the actual weights $1\pm j/h$ and target $(R(n)-j^2/144)/k^2$.
+For $j=0$ on the nine sides use both ranges for $\EE g$ and the strict
+target $(R(n)+1)/k^2$.
+
+The balanced check uses $3\,779\,170$ cuts. The unbalanced check uses
+$13\,726\,720$ and verifies 322 coefficient inequalities, including
+the constant cases. The common solver verifies capacity bounds, flow
+conservation, cut equality and the literal agreement score. Thus
+Theorem~\ref{thm:half} follows for every even side.
+
+\section{Finding an orientation by shared diagonals}\label{sec:orient}
+We turn to Theorem~\ref{thm:restrictions}(ii). For this part we need
+an estimate for the errors on \emph{both} pencils of a comparison
+square. The reason is illustrated in Figure~\ref{fig:border}A. We
+want the agreements on a thin border to pay for the change in the
+quadratic target when the side changes. We first locate the four
+axis switches, then estimate the errors on lines meeting the border.
+
+\subsection{The comparison square}
+Throughout Sections~\ref{sec:orient}--\ref{sec:border} the square has
+side $N=12k$ and our reference has the \emph{quartered} axis first.
+Write white as one, with bit zero at the least significant end of a word.
+Choose independent uniform residues $a,b\in\{0,\ldots,k-1\}$ and set
+\[
+ x=(a+6/13)/k,\quad y=(b+3/13)/k,\quad
+ h=\ind_{x+y>1},\quad \ell=\ind_{x<y},\quad
+ s=x+y-h,\quad d'=x-y+\ell .
+\]
+The shifts avoid ties and preserve the integer carries. Read masks
+$R,C$ on rows $ik+a$ and columns $jk+b$, $0\le i,j<12$. The sum and
+difference words $S,D$ have 24 bits each. Read bit $t$ on sum
+$\fl{k(t+s)}$ or difference $\fl{k(t-12+d')}$ respectively,
+filling missing lines arbitrarily. Let $K$ count agreements in the
+sample and $K_N$ on the square. Thus
+\begin{equation}\label{eq:sample}
+ K=\sum_{i,j}\ind_{\{R_i=C_j=S_{i+j+h}=D_{12+i-j-\ell}\}},
+ \quad \EE K=K_N/k^2,\qquad q=42-\EE K .
+\end{equation}
+Each \emph{individual} pencil observation, including its residue, is
+independent of either axis observation. Indeed fixing one axis leaves
+the other residue uniform and the pencil takes each residue once.
+
+\input{figures/borders}
+
+Use the two lists
+\begin{equation}\label{eq:lists}
+\begin{aligned}
+ \mathcal R&=\{455,399,903,231,483,195,199,227,391,451,463,487,911,967,975\},\\
+ \mathcal C&=\{63,31,127\}.
+\end{aligned}
+\end{equation}
+The first member of each is the corresponding Ainley mask. Call a
+mask outside its list exceptional.
+
+\begin{lemma}[Orientation]\label{lem:orientation}
+Suppose the two axes are balanced, so each has $6k$ white lines.
+Then $q\ge0$. If $k\ge2$ and $1120q<1/7$, there is an orientation in
+which each axis has exception probability at most $1232q$.
+\end{lemma}
+
+\subsection{Blocks of mean six}
+A single sample need not have six ones on either axis. Let $\mu_-,\mu_+$
+be the restrictions of the law of one axis observation to populations
+$I<6,I>6$ respectively. Write $u=6-I_-$, $v=I_+-6$ and
+$M_0=\int u\,d\mu_-=\int v\,d\mu_+$. Keep the six-words as singletons.
+When $M_0>0$ use mixed blocks consisting of a low and a high observation,
+with measure and member probabilities
+\[
+ \frac{u+v}{M_0}\,d\mu_-\,d\mu_+,\qquad
+ \frac{v}{u+v},\quad\frac{u}{u+v}.
+\]
+Integrating out the unused observation restores the original law.
+Choose the blocks and members independently on the two axes.
+
+View a mixed block as two rows. Reflect its axis if their offsets sum
+to more than one. Exchange colours if the first population in spatial
+order is high. The offsets now satisfy $x<z$, $x+z<1$, with the low
+member first. Use the new populations in this frame. For either pencil
+at residue $\theta$ attach the tag
+$\ind_{\theta<x}+\ind_{\theta<z}$. At a member of population $I$ use a
+charge
+\[
+ H=(6-I)\big(F(S,s)+F(D,d')\big),
+\]
+where $F$ depends only on this mixed pair of masks and sees a residue
+only through its tag. Give a singleton zero charge. Make the column
+charge in its own frame, transposing the square. This reverses $D$ and
+replaces $d'$ by $1-d'$. Reflecting the opposite axis interchanges the
+two arguments of the sum of prices. Conditional on the block, the
+opposite selected member has its original law. Each pencil observation
+therefore has the same distribution at either member, and $vu-uv=0$
+makes the mean charge zero.
+
+Take $L=490\,176\,000$ and, given the two blocks, average over the member
+choices as indicated by a bar. Define
+\begin{equation}\label{eq:margin}
+ g=-\frac{1}{4L}\overline{\big(4L(K-42)+H_R+H_C\big)} .
+\end{equation}
+For a mixed block the finite comparison in
+\texttt{orientation/check.cpp} gives $g\ge0$. For two singletons,
+$g=42-K\ge0$ by the contact calculation of Paper~I, Theorem~5.1(i).
+We give a short independent check below. Thus $q=\EE g\ge0$.
+
+Here is the structure of the mixed calculation. For fixed $x,z$ and
+one opposing offset $y$, record $2h+\ell$ and the two tags at each
+member. Splitting at $x,z,1-z,1-x,z-x,1-z+x$ gives just thirteen
+possible records over all $x,z$. Combine two records in each direction
+at the four corners of a pair of mixed blocks. Sum carries agree and
+difference carries are opposite at a corner. Allow both relative
+colour choices, reversing the order of the opposite member weights
+on a colour exchange. This leaves 592 rectangles on 144 corner types,
+including some that need not occur. For a singleton only one record
+is needed. The prices are linear in the pencil bits after fixing at
+most two marked bits per word and price. Maximize each corner by
+Section~\ref{sec:cut} and sum with the member weights. The check
+also retains every comparison that can have $g\le1/160$.
+
+\subsection{A test on two pencils at once}
+Fix the mixed row block. In its frame set
+\[
+ V(y)=(S_x,D_z),\qquad \sigma y=y+z-x\bmod 1 ,
+\]
+where the subscripts specify the row used with $y$. Keep the tags
+and bits 5 through 18. The crucial identity is
+\begin{equation}\label{eq:joint}
+             V(\sigma y)=(S_z,D_x).
+\end{equation}
+The first residue increases by $z-x$, while the second decreases by
+the same amount. The shift permutes the opposite offsets. Hence
+every function of this \emph{joint} state has equal means at the two
+ends of~\eqref{eq:joint}, conditional on the row block.
+
+For each normalized mixed pair of masks form a directed graph of the
+transitions~\eqref{eq:joint} with $g\le1/160$. We allow extra edges.
+For each qualifying rectangle, the surplus above the cutoff in the
+weighted sum of corner maxima bounds the loss at any one corner times
+its weight. For each cut within this allowance we need the projection
+to the indicated bits. A residual arc of capacity greater than the
+remaining allowance cannot cross such a cut. Enumerate projections
+consistent with these implications, retaining all qualifying choices
+of marked bits. Take both opposite members in turn. Reflection of the
+opposite axis sends $v\to v'$ to $Jv'\to Jv$, where $J$ swaps
+components. Include both edges so that the frame can be fixed before
+seeing the opposite block.
+
+We specify the information a transition should preserve. The possible
+partner classes are $455$ with $63$, and $175$ with $1365$, in either
+order. For singletons take the reference mask or its reversal, allowing
+also $399,903,231,483$ and their reversals in class $455$. Use positive
+sign before reversal. In the normalized mixed list in
+\texttt{orientation/paths.py}, assign $(3968,4064)$ to $63$,
+$(3408,3924)$ to $175$, and 33 further pairs to $455$. All other
+blocks are unclassified. Each member of a classified pair is closer in
+Hamming distance to the same one of the reference and its reversal.
+This gives the sign. Undo the normalizations to obtain physical signs.
+Reversal of each reference is its complement.
+
+Require partnered classes, with no singleton variant allowed against a
+mixed block. In a compatible comparison predict the positive signs by
+the following bits, with $\oplus$ denoting exclusive or.
+\[
+\begin{array}{c|cccc}
+\text{Class}&455&63&175&1365\\ \hline
+\text{Bit}&\maj(S_8,S_9,1-S_{14})&S_6&
+ \maj(S_9,S_{10},1-S_{13})&h\oplus\maj(1-S_9,S_{10},S_{13})
+\end{array}
+\]
+Here is the check for two singletons in \texttt{orientation/crosscheck.py}.
+Of the 72 candidates, two of opposite colours that share a diagonal
+cannot both be retained. Among the $111\,628$ unordered pairs of
+masks up to reversal, disjoint conflicts leave at most 41 agreements
+except on the five pairs of $63$ with the positive class of $455$ and
+the pair $(175,1365)$. These six have upper bound 42. Try both reversals
+on each axis and both sum carries. Force one prediction to fail by fixing
+its bit or any two wrong votes in its majority. Discard inconsistent cells
+and pack conflicts again. All 208 tests give at most 41. Transposition
+preserves the sums, and the difference carry only shifts the indices.
+
+For a mixed block use penalty one if either member fails
+its prediction or an opposing singleton fails its own, testing all
+independent reflections. A mixed opponent tests its own sign.
+The tests commute with colour exchange. For incompatible classes
+penalize the mixed block against a singleton. Against another mixed
+block penalize both if both are classified, and otherwise each
+unclassified block, except that $(15,255)$ defers to a different
+unclassified block. Thus at least one side pays. In all other cases
+the penalty is zero.
+
+For each graph the check supplies a function $0\le P\le3$ such that
+\[
+ \text{penalty}(v,v')\le P(v)-P(v')
+\]
+on every edge. It starts at zero and raises the initial value of any
+violated inequality, then checks all inequalities directly. There are
+$193\,403$ edges in $6\,293$ nonempty graphs. Use zero on unused
+vertices and for singletons. Call a sample good if $g\le1/160$ and it
+pays no penalty on either side. In the two frames,
+\[
+ \ind_{\{\text{not good}\}}\le
+ P_R-P'_R+P_C-P'_C+7\ind_{\{g>1/160\}},
+\]
+since on the exceptional event the two differences cost at most six.
+By~\eqref{eq:joint} the differences integrate to zero. Thus the
+probability of a sample that is not good is at most $\eta=1120q$.
+
+\subsection{Selecting the signs}
+There are four possible ordered types with disjoint classes on each
+axis. Let $\alpha_i,\beta_i$ be the corresponding block probabilities.
+Independence gives $\sum_i\alpha_i\beta_i\ge1-\eta$. Some $\alpha_i$
+is at least $1-\eta$, and for that type
+\[
+ 1-\eta\le\alpha_i\beta_i+(1-\alpha_i)(1-\beta_i)
+\]
+forces $\beta_i\ge1-\eta$ as well. Put $a'=1-\alpha_i$, $b'=1-\beta_i$.
+Since $a',b'\le1/4$, we have
+$3(a'+b')\le4\eta\le1$ and $12a'b'\le a'+b'$. Hence
+$10a'b'\le a'+b'-2a'b'\le\eta$. All good samples of other types have
+mass at most $a'b'$, so the chosen type is good with probability at
+least $1-\xi$, where $\xi=11\eta/10$.
+
+Transpose if necessary. The alternating type would predict $h$ from the sign of the $1365$
+column and the sum word alone. Couple two uniform columns separated
+modulo one by $\omega=\fl{k/2}/k$, at the same uniform sum residue $s$.
+For fixed columns the predicted carry difference is constant, since
+the common majority bit cancels. The actual carries test $s<y$ at the
+two columns, so their difference has probability $\omega$ or $1-\omega$.
+The prediction error gives $2\xi\ge\omega\ge1/3$, impossible.
+
+Both remaining sign predictions use the sum word alone, which is
+independent of either block separately. The success probability on
+each axis is at most the larger sign mass in its class. Reflect to make
+these two majority signs positive. The positive classes have supports
+contained in~\eqref{eq:lists}, as the mask check verifies. This proves
+Lemma~\ref{lem:orientation}.
+
+\section{Quadratic stability on 42 diagonal slots}\label{sec:transport}
+We keep the notation of~\eqref{eq:sample}. Write $X$ for the number
+of axis disagreements divided by $N$. Use the white reference
+tests~\eqref{eq:quarter}. Here $i,j$ denote physical indices. Concatenate $S,D$, writing
+$\xi_t$ for the indicator of error at bit $t$. Use only the slots
+in the six bands
+\begin{equation}\label{eq:bands}
+ [0,12),\quad[12,24),\quad[27,32),\quad[32,36),\quad[36,40),\quad[40,45).
+\end{equation}
+Write $Y=\EE\sum_t\xi_t$ over these 42 slots. Thus $kY$ counts errors
+on sums $0\le i+j<2N$ and differences $-9k\le i-j<9k$, including one
+possible dummy sum. Put $b_k=128/k^2$ for $k<416$ and $64/k^2$ otherwise.
+
+\begin{theorem}[Axis and pencil stability]\label{thm:transport}
+For balanced axes and $q\le1/12500$ there is an orientation with
+\[
+                  X^2/9+Y^2/18432\le q+b_k .
+\]
+\end{theorem}
+
+For $k=1$ the crude bounds $X\le2$ and $Y\le42$ suffice. Otherwise
+Lemma~\ref{lem:orientation} gives both exception probabilities at most
+$1/10$. We now allow arbitrary axis counts under just these two bounds. This
+extension is needed when cutting a border off the board.
+
+\subsection{Weighting the errors by distance}
+Let $I=|R|-6$, $J=|C|-6$, where $|R|,|C|$ count white bits. Set $\mu=\EE I$, $\nu=\EE J$ and $\lambda=|\mu|+|\nu|$.
+Let $e_R,e_C$ indicate exceptions, of probabilities $r,c$, and put
+$e=r+c$. On listed masks count the expected number $A$ of edited bits
+on both axes together. Let $L_1$ be the same sum with each edit weighted
+by its distance from its reference switch in units of $k$ lines.
+The only possible edited slots are $2,3,5,6,8,9$ on rows and $5,6$ on
+columns. Use the offset after a switch and one minus the offset before it.
+
+Let $M_1$ be the expected sum of pencil errors weighted by distance
+to the nearer endpoint of their band in~\eqref{eq:bands}. For slot $t$
+in $[l,u)$ this distance is $\min(t+\theta-l,u-t-\theta)$.
+In \emph{both} moments use the midpoint $(i+1/2)/k$ at residue $i$,
+irrespective of the small shifts in~\eqref{eq:sample}. With the signed
+vectors $\psi,\chi$ in \texttt{transport/fields.txt}, put
+$Z=(\mu\psi+\nu\chi)\cdot\EE\xi$. The key bound is
+\begin{equation}\label{eq:moments}
+ \frac{L_1}{81}+\frac{M_1}{768}+\frac e{10}+Z
+       \le q+\mu\nu+2\lambda e+b_k .
+\end{equation}
+
+Here is why this suffices. Spread each observation uniformly across
+its residue cell. This preserves the axis moments and can only decrease
+the pencil moment by concavity. A mass $a$ of density at most one has
+first moment at least $a^2/2$ from an endpoint, by filling from that
+end. Apply this on the eight axis slots and twelve half bands. Thus
+\[
+ L_1\ge A^2/16,\quad M_1\ge Y^2/24,\qquad 12X\le A+12e .
+\]
+As $A\le4$, $e\le1/5$, expansion yields
+$X^2/9\le A^2/1296+13e/135$. It follows from~\eqref{eq:moments} that
+\begin{equation}\label{eq:signed}
+ \frac{X^2}{9}+\frac{M_1}{768}+Z+\frac e{270}
+           \le q+b_k+|\mu\nu|+2\lambda e .
+\end{equation}
+This gives Theorem~\ref{thm:transport} on taking $\lambda=0$.
+
+\subsection{The twelve triangles}
+The point of the subdivision in Figure~\ref{fig:border}B is to vary a
+price transversely to a line while keeping its average along that line
+under control. Divide the unit square by its diagonals. In each of the
+four carry regions join the centroid to the three vertices. In units
+of $1/6$ the centroids are $(1,3),(3,1),(5,3),(3,5)$, starting at the
+left and going counterclockwise. No shifted grid point hits an edge,
+as is checked by a determinant modulo 13.
+
+Use $t$ now for a triangle. Each has a pencil vector $g_t$ and prices
+$u_t,v_t$ on listed row and column masks. All numbers in the table
+are in units of $1/4096$. There are also nonnegative vectors
+$\beta_R,\beta_C$. Give each axis mask numbers $B_t,f,\delta$, where
+only $B_t$ depends on $t$. For listed masks take $B_t=-u_t$ or $-v_t$
+and $f=\delta=0$. On exceptional masks require $|f|\le2$ and
+$\delta\ge1/8$. Set
+\[
+ w=g_t+I\psi+J\chi-e_R\beta_R-e_C\beta_C .
+\]
+The check in \texttt{transport/stars.cpp} gives, pointwise,
+\begin{equation}\label{eq:stars}
+\begin{aligned}
+ &K-42-IJ+w\cdot\xi+f(R)J+f(C)I\\
+ &\qquad\le B_t(R)+B_t(C)+10e_Re_C\big(\delta(R)+\delta(C)-1/4\big).
+\end{aligned}
+\end{equation}
+
+For clarity we give the verification rule. Check the 540 listed cases
+by cuts. For one exceptional mask, choose $f$ and a floor for $B_t$.
+Take $B_t$ to be the larger of that floor and the maximum left side
+less the listed opponent's $B_t$, over all listed opponents and both
+pencils. Take $-\delta$ to be the largest section average of $B_t$
+on its axis as defined below. The search for these choices has no
+role in their validity. With two exceptional masks, simultaneous
+reversal and complementation of both axes and both pencil words halves
+the calculation, after checking the price symmetries. Of
+$100\,221\,198$ cases, $95\,535\,414$ follow from
+$K\le72+2IJ$ by counting cells of equal axis colours and replacing
+each $w_j\xi_j$ by $(w_j)_+$. For the rest use cuts, also evaluating
+the score on the recovered pencil words.
+
+Put $a_R=\EE(e_R\delta(R))$ and similarly for $a_C$.
+By independence of the axes the last term of~\eqref{eq:stars} averages to
+\[
+ 10\big((a_R-r/8)c+(a_C-c/8)r\big)\le a_R+a_C-e/8 .
+\]
+The two terms in $f$ cost at most $2\lambda e$ and $\EE(IJ)=\mu\nu$.
+Independence of an individual pencil from each axis makes the mean
+contribution of its two signed prices exactly $Z$ after summing the
+slots. It also lets us replace the two exception indicators in $w$ by
+$1/10$ for a lower bound in expectation. It remains to average the
+listed prices, the exceptional $B_t$ and the adjusted pencil vector
+$g_t-(\beta_R+\beta_C)/10$.
+
+\subsection{Uniform averages on the integer grid}
+For the four projections $x,y,s,d'$ of the unit square, fix the
+projected coordinate and let the free coordinate be $y$ in the first
+case and $x$ otherwise. Within a triangle the Jacobian has absolute
+value one. Its section length in the free coordinate therefore gives
+its conditional probability for continuous uniform offsets. Each
+section length is affine on the open sixths, since all vertex
+projections are multiples of $1/6$. Checking both one-sided endpoints
+of each sixth gives the following bounds.
+\begin{itemize}[leftmargin=1.45em]
+\item Listed prices average at least the total distance of that mask's
+edits divided by 64. Exceptional $B_t$ averages at most $-\delta$.
+\item Each adjusted pencil price averages at least the distance to
+the nearer band endpoint divided by 768.
+\end{itemize}
+The targets are affine on the same sixths. We describe how the grid
+check in \texttt{transport/project.py} changes the first denominator
+to 81 and bounds the total rounding cost.
+
+Fix residue $i$ with shift $j/13$ in grid units, $j=6,3,9,3$ respectively.
+In open sixth $p$, $0\le p<6$, write
+\[
+ z=6(i+j/13)-pk,\qquad w'=k-z .
+\]
+Both are positive and nonintegral. With $S_0=72$ the two translations
+\[
+ (k,i)\mapsto(k+S_0,i+pS_0/6),\quad
+ (k,i)\mapsto(k+S_0,i+(p+1)S_0/6)
+\]
+increase $w'$ or $z$ alone by $S_0$. Inverse translations reduce each
+pair uniquely to a seed with $0<z,w'<S_0$. This gives 5184 seeds
+per projection. For either end of a free-coordinate interval its two
+limiting positions on the sixth, multiplied by $S_0$, are integers
+$l,u$. Its position in grid units is $(w'l+zu)/S_0$. Subtract the free
+shift and take the difference of floors to count grid points. Each
+translation adds exactly the corresponding limiting section length
+times $S_0$ to this count. This works also for a fixed pencil residue,
+since the free index determines the other index modulo $k$. The midpoint
+distance times $k$ has the same translation rule. At a half-integral
+band midpoint the shift and cell midpoint are on the same side or the
+cell midpoint is at the break.
+
+Consequently a deficit, defined as $k$ times the target less the sum
+of prices over the free indices, is $a-b_1u-b_2v$ for translation
+counts $u,v$, with $b_1,b_2\ge0$ by the endpoint tests. At fixed $k$
+the sum $u+v$ is fixed, and for $k\ge k_0$ is at least
+$m_0=\max(0,\ce{(k_0-k_{\rm seed})/S_0})$. For $b_2\ge b_1$ sum
+\[
+       \big(a-b_2v-b_1\max(0,m_0-v)\big)_+
+\]
+over $v\ge0$, with the exchanged rule for $b_1>b_2$. The larger
+slope is strictly positive whenever $a>0$. Group the alternatives by
+which slope is larger, putting ties in the first group. For each summand
+within each group maximize over listed masks, or sum over pencil slots.
+Add the two bounds, then the seeds of each
+stride residue modulo 72 separately. In units of $1/3\,317\,760$ the
+largest sums for $k_0=1,416$ are $371\,894\,659$ and $211\,914\,454$.
+Thus the normalized costs are at most $113/k^2$ and $64/k^2$ respectively.
+
+For exceptional masks the axis endpoints allow step 18. The sum of
+$B_t+\delta$ over the free indices cannot increase under translation.
+The 324 seeds per axis give respective bounds $15/4$ and $3/4$ for
+this sum. The cost is at most $(15r+3c)/(4k)$. We can spend $e/40$
+of the $e/8$ saved above, enough for $k\ge416$. For smaller $k$ the
+remaining cost times $k^2$ is at most
+$(75^2r+15^2c)/40\le117/8<15$ by completing squares.
+Together these estimates prove~\eqref{eq:moments}.
+
+\section{Symmetric border cancellation}\label{sec:border}
+Suppose $m\ge T$ and retain just $T$ queens of each colour. Use the
+imbalance $j_0$ of the original completion in
+Theorem~\ref{thm:restrictions}. For integral $d\ge1$ either of the following conditions suffices for part (ii).
+\begin{equation}\label{eq:thresholds}
+\begin{array}{ll}
+ n=12k-2d, & k\ge173\,000d+43\,500j_0,\\
+ n=12k+2d, & k\ge210\,000d+43\,500j_0 .
+\end{array}
+\end{equation}
+Compare the board with the concentric square of side $N=12k$, as
+in Figure~\ref{fig:border}A. Transport the physical line colours with
+the placement. Complete missing lines arbitrarily for now, using $d$
+lines of each colour per added axis. Use coordinates $[0,N)$ on the
+comparison square. The larger original square in the plus case thus
+starts at $-d$. In either case
+\begin{equation}\label{eq:floorcost}
+                 2T\ge42k^2\pm14kd
+\end{equation}
+with the same sign as in $n$, since the largest even remainder in
+Figure~\ref{fig:rounding}A is $28/48$.
+
+\subsection{First obtaining the orientation}
+Write $j'$ for the comparison square's imbalance, at most $j_0$ in the
+minus case and $j_0+2d$ in the plus case. Temporarily balance each axis
+by changing a uniform subset of its majority colour. At most $T$
+retained queens of that colour lie on at least $6k$ such lines.
+Fix an outcome losing at most $Tj'/(6k)$ queens altogether.
+
+In the minus case the deficit $42k^2-K_N$ after balancing is at most
+$(14d+7j_0/2)k$. In the plus case cropping loses at most
+$24kd+2dj'+4d^2$ queens. Indeed outside the four corners each removed
+row meets at most $6k$ plus the column imbalance in eligible columns,
+and similarly for a removed column. Since $2d\le k$, we have
+$T/(6k)\le7k/2+2d$. Together with~\eqref{eq:floorcost} this gives a
+deficit at most
+\[
+ (17d+7j_0/2)k+12d^2+4dj_0 .
+\]
+Under~\eqref{eq:thresholds} both normalized deficits are at most
+$81/10^6$. Lemma~\ref{lem:orientation} applies. Restore the given
+colours and assign added lines, if any, the reference colours in
+this orientation. Each altered line affects only one residue, so
+each exception probability is at most
+\[
+ 1232\cdot81/10^6+(j_0+2d)/k\le1/10 .
+\]
+The centre is fixed by the symmetries of both boards. We can therefore
+use~\eqref{eq:signed} on this comparison square.
+
+\subsection{Counting a border exactly}
+From now on $K_N,X,Y$ refer to the restored colours. Set
+$A_0=12kX$ and $B_0=kY$. In the plus case let $t$ count removed axis
+lines with labels different from the extension of~\eqref{eq:quarter}
+and keep the actual colour of the sum $2N-1$. In the minus case put
+$t=0$. Each opposite pair of reference strips on the same axis has
+equally many lines of either colour. Thus $j'\le j_0+t$ and
+$0\le t\le4d$. We claim
+\begin{equation}\label{eq:border}
+            42k^2-K_N+3kt\le(d+t)(A_0+B_0)+3d^2 .
+\end{equation}
+
+\paragraph{Padding the smaller square.}
+By Section~\ref{sec:geometry} the border contributes
+$14kd$ reference agreements. A changed interior axis line can break at
+most $d$, since only one opposite strip has the right colour. Each
+diagonal can also break at most $d$, since the four ranges in each
+pencil are disjoint. All are among the 42 slots. Hence
+$K_N\ge2T+14kd-d(A_0+B_0)$, which gives~\eqref{eq:border}.
+
+\paragraph{Cropping the larger square.}
+By the second table of Section~\ref{sec:geometry}, the reference
+cost away from the corners is $14kd-d^2$.
+On correctly coloured removed lines, changed interior axes can add at
+most $dA_0$ agreements. With unchanged axes the reference sum has the
+strip colour, so a gain requires a difference error in the disjoint
+ranges above, adding at most $dB_0$. For each of the $t$ wrong lines
+subtract its reference count of at least $3k$. In its place at most
+$A_0+B_0$ agreements are possible. Indeed if the other axis has not
+changed, a candidate for the new colour has sum in $[0,2N)$ of the
+old reference colour, requiring an active sum error. Allowing all
+$4d^2$ corner cells for the actual placement gives
+\[
+ 2T\le K_N+14kd+3d^2+(d+t)(A_0+B_0)-3kt ,
+\]
+which proves~\eqref{eq:border} also in this direction.
+
+\subsection{Paying for the errors}
+Once the exception probabilities are at most $1/10$, we only need
+$k\ge27\,100d+8700j_0$. Put $x=kX$, $c_0=d+t$. Then
+$k\lambda=j'$ and $768(c_0+j')\le k$. Since $2\lambda\le1/270$,
+multiplying~\eqref{eq:signed} by $k^2$ gives
+\[
+ x^2/9+k^2(M_1/768+Z)\le42k^2-K_N+64+(j')^2/4 .
+\]
+We need the moment here because the border costs $c_0$ per erroneous
+pencil line. Beyond the end slot of each half band, the distance is at
+least one, offsetting any reward $(c_0+j')/k$ since
+$|\psi_i|,|\chi_i|\le1$. In each end slot $h$ let $y_h$ be the number
+of erroneous lines. Its contribution to $k^2M_1$ is at least $y_h^2/2$.
+On that slot put
+\[
+ P_h=(-\psi_i\operatorname{sgn}\mu)_+,\quad
+ Q_h=(-\chi_i\operatorname{sgn}\nu)_+,\quad
+ w_h=k(|\mu|P_h+|\nu|Q_h).
+\]
+Completing squares and using the triangle inequality gives
+\begin{align*}
+ c_0 B_0-k^2(M_1/768+Z)
+ &\le \sum_h\big((c_0+w_h)y_h-y_h^2/1536\big)\\
+ &\le384\sum_h(c_0+w_h)^2\le(68c_0+\sqrt{831}\,j')^2 .
+\end{align*}
+Here $384\cdot12\le68^2$ and the table gives
+$384\sum P_h^2\le704$, $384\sum Q_h^2\le831$ for either sign.
+Including $(j')^2/4$ increases the bound to at most $(68c_0+29j')^2$.
+Combine with~\eqref{eq:border} and $j'\le j_0+t$ to obtain
+\[
+ x^2/9+3kt\le64+3d^2+12(d+t)x+(68d+29j_0+97t)^2 .
+\]
+For $x\ge x_0=270d+87j_0$ the left side minus the right is nondecreasing
+in $x$, since $x_0\ge54(d+t)$. At $x=x_0$ the increase on the right
+over $t=0$ is at most
+\[
+ t\big(12x_0+97(136d+58j_0+388d)\big)\le3kt .
+\]
+Already at $t=0$ the left exceeds the right by expansion and $d\ge1$.
+Thus $x<x_0$.
+
+On returning to side $n$ the two middle switches stay fixed. Each
+quarter switch moves by $d/2$ and in the plus case we may charge all
+$4d$ extra lines. It follows that
+\[
+ E\le12x+5d<3245d+1044j_0\le n/100 .
+\]
+Theorem~\ref{thm:local} now proves the claim under~\eqref{eq:thresholds}.
+Choose the nearer multiple of twelve, using the minus case for $d=3$.
+The stated bound $n\ge6\,228\,000+522\,000j_0$ suffices in all five
+residues.
+
+For $n=12k$ the same balancing argument applies with $d=0$ since
+$k\ge519\,000+43\,500j_0$ and $T=21k^2$. There is no border and
+$K_N\ge2T$. With $d=t=0$ the moment estimate gives
+$x^2/9\le64+(29j_0)^2$. Hence $E=12x\le288+1044j_0\le n/100$.
+This completes the proof of Theorem~\ref{thm:restrictions}.
+
+\section{Verification and scope}\label{sec:verification}
+This is a computer-assisted mathematical proof with a partial Lean~4.37.0
+formalization. The text supplies the geometric and analytic reductions.
+External C++ and Python programs check finite integer and rational
+comparisons. Lean verifies algebraic deductions and threshold arithmetic,
+taking the external comparison inequalities as explicit hypotheses.
+There is no end-to-end Lean proof.
+
+The companion repository contains the manuscript, the complete
+catalogue and the proof files for this paper.
+\begin{center}
+\url{https://github.com/jasondavies/peaceable-queens-even}
+\end{center}
+The finite results from Paper~I stated in Section~\ref{sec:global}
+are inputs. The local estimates and both parts of Theorem~\ref{thm:restrictions}
+have independent proofs here. Replaying the computations requires no files
+from~\cite{DensityCode}.
+
+The following table locates the calculations. Paths in the middle
+column are relative to \texttt{code/}. The last column names the
+standalone files in \texttt{lean/}.
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Result & Finite checks & Lean file\\\midrule
+Constructions and census & \texttt{catalogue/} & \texttt{Local}\\
+Clipping and rounding & \texttt{local/} & \texttt{Local}\\
+Entry and occupied area & \texttt{transport/}, \texttt{catalogue/} & \texttt{Global}\\
+Half rows & \texttt{half/} & \texttt{HalfRows}\\
+Shared diagonals & \texttt{orientation/} & \texttt{Orientation}\\
+Twelve triangles and borders & \texttt{transport/} & \texttt{Transport}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Reproduction.}
+Run \texttt{python3 -B code/verify.py fast} for a short audit or
+replace \texttt{fast} by \texttt{verify} for the full replay.
+Both check the SHA-256 manifest, Lean proofs, symbolic catalogue
+and graph potentials. The short audit samples the direct enumeration
+and larger scans and takes the list of close comparisons as given.
+The full run regenerates this list, repeats the cuts and checks every
+even board from side 12 through 742 by counting cells and clipping
+polygons. Both modes use one thread. See \texttt{code/README.md} for the precise scope of each.
+
+The C++17 replays use fatal checks for undefined behaviour.
+The five Lean files use only the built-in library. The audit checks
+all 378 declarations with warnings treated as errors and queries
+\texttt{\#print axioms} for each. The only permitted dependencies
+are \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\paragraph{Two questions.}
+Does $a(n)=\fl{7n^2/48}$ hold for every even $n$? For each even residue,
+what is the first side from which the corresponding count in
+Table~\ref{tab:counts} is always exact?
+
+\paragraph{Acknowledgements.}
+We thank the contributors to OEIS~A250000 and A308632 for the
+computational record, particularly R.~Pratt and P.~Tabatabai, and
+acknowledge S.~Ainley and B.~Jubin for the construction that motivates
+the local analysis.
+
+\paragraph{Declaration of AI use.}
+The author initiated and directed the research. OpenAI Codex, using
+GPT-6.3-Astra, contributed to the mathematical arguments, the design
+and implementation of the certificates and their verifiers, the Lean
+proofs, and the drafting and revision of this paper.
+
+\small
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
