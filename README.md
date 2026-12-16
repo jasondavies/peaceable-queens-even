@@ -4,6 +4,10 @@ Jason Davies · 16 December 2026
 
 [Paper (PDF)](paper/main.pdf) · [Source](paper/main.tex) · [Guide to the checks](code/README.md) · [Template catalogue](code/catalogue/catalogue.txt)
 
+![Rounding margin across even residues and the four switch windows with adjacent interchange](paper/figures/switches.svg)
+
+*Rounding margin across all six even residues (in units of $1/48$, where $28/48 + 3/8 = 46/48 < 1$, with the eventual [A308632](https://oeis.org/A308632) aggressor gap below) and the four switch windows showing the $n\equiv2\pmod{12}$ adjacent row interchange missed by packed steps (Figure 1 of the paper).*
+
 Let $a(n)$ be the largest common size of two armies of queens on an ordinary
 $n\times n$ board with no attacks between colours. Put $T=\lfloor 7n^2/48\rfloor$.
 
