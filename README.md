@@ -2,7 +2,7 @@
 
 Jason Davies · 16 December 2026
 
-[Paper (PDF)](paper/main.pdf) · [Source](paper/main.tex) · [Guide to the checks](code/README.md) · [Template catalogue](code/catalogue/catalogue.txt)
+[Hexagon 2612.03100](https://hexagonmath.org/2612.03100) · [Paper (PDF)](paper/main.pdf) · [Source](paper/main.tex) · [Guide to the checks](code/README.md) · [Template catalogue](code/catalogue/catalogue.txt)
 
 ![Rounding margin across even residues and the four switch windows with adjacent interchange](paper/figures/switches.svg)
 
